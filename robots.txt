@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://Ced3-han.github.io/SDL26Fall-FinalProject/sitemap.xml
