@@ -1,0 +1,134 @@
+name: PR Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+      - labeled
+      - unlabeled
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Validate submission & test Jekyll build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout PR merge commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install validator dependency
+        run: pip install pyyaml
+
+      - name: Check changed files & front matter
+        id: validate
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IS_STAFF_UPDATE: ${{ contains(github.event.pull_request.labels.*.name, 'staff-update') }}
+        run: |
+          mkdir -p pr_report
+          echo "${{ github.event.pull_request.number }}" > pr_report/pr_number.txt
+
+          if [ "$IS_STAFF_UPDATE" = "true" ]; then
+            echo "ℹ️ Label 'staff-update' detected; skipping student file-path restriction." | tee pr_report/message.md
+            exit 0
+          fi
+
+          SLUG="$(echo "$PR_TITLE" | xargs)"
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+
+          mapfile -t CHANGED_FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          echo "Detected ${#CHANGED_FILES[@]} changed file(s) for slug: $SLUG"
+
+          set +e
+          OUTPUT=$(python3 bin/filter_paths.py "$SLUG" "${CHANGED_FILES[@]}" 2>&1)
+          STATUS=$?
+          set -e
+
+          echo "$OUTPUT"
+          {
+            echo "### Submission Check Result"
+            echo ""
+            echo "$OUTPUT"
+          } > pr_report/message.md
+          cat pr_report/message.md >> "$GITHUB_STEP_SUMMARY"
+
+          exit $STATUS
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.5"
+          bundler-cache: true
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          pip3 install --upgrade nbconvert
+
+      - name: Build Jekyll site
+        id: jekyll_build
+        run: |
+          export JEKYLL_ENV=production
+          set +e
+          bundle exec jekyll build 2>&1 | tee pr_report/jekyll_build.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [ $STATUS -ne 0 ]; then
+            {
+              echo "### Jekyll Build Failed"
+              echo ""
+              echo "Your files passed the path check, but Jekyll failed to build the site. Last 40 lines of the build log:"
+              echo ""
+              echo '```text'
+              tail -n 40 pr_report/jekyll_build.log
+              echo '```'
+            } > pr_report/message.md
+            cat pr_report/message.md >> "$GITHUB_STEP_SUMMARY"
+            exit $STATUS
+          fi
+
+      - name: Verify student post was rendered
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'staff-update') }}
+        run: |
+          POST_SHORT="${SLUG#2026-??-??-}"
+          EXPECTED="_site/blog/2026/${POST_SHORT}/index.html"
+          if [ ! -f "$EXPECTED" ]; then
+            echo "❌ Expected rendered post at $EXPECTED, but it was not generated." | tee pr_report/message.md
+            echo "Check your post's \`date\` front matter (must be in 2026) and filename." >> pr_report/message.md
+            cat pr_report/message.md >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "✅ Rendered post verified at $EXPECTED" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "✅ **PR validation and Jekyll build passed!**"
+            echo ""
+            echo "- Slug: \`${SLUG}\`"
+            echo "- Expected live URL after TA merge: \`https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/blog/2026/${POST_SHORT}/\`"
+          } > pr_report/message.md
+
+      - name: Upload PR validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-report
+          path: pr_report/
+          retention-days: 7
