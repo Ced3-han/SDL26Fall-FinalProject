@@ -106,4 +106,4 @@ Then open `http://localhost:8080/SDL26Fall-FinalProject/blog/` in your browser.
 5. Wait for the automated **PR Validation** check to turn green. If it fails, read the check log / PR comment, fix the reported issue, and push again.
 6. Course staff will review and merge your PR, after which your blog will go live automatically.
 
-For complete bilingual instructions (including troubleshooting), see `docs/STUDENT_GUIDE.md` in the GitHub repository.
+For detailed step-by-step instructions and troubleshooting, see `docs/STUDENT_GUIDE.md` in the GitHub repository.
