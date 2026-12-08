@@ -30,7 +30,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/SDL26Fall-FinalProject/submitting/";
           },
-        },{id: "post-demo-submission-empirical-scaling-laws-under-limited-compute-budgets",
+        },{id: "post-demo-pr-2-understanding-attention-sinks-in-streaming-transformers",
+        
+          title: "Demo PR #2: Understanding Attention Sinks in Streaming Transformers",
+        
+        description: "A second simulated student submission prepared on an unmerged branch so TAs can test the live GitHub Pull Request validation and merge-to-deploy workflow end to end.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/SDL26Fall-FinalProject/blog/2026/group02-attention-sink/";
+          
+        },
+      },{id: "post-demo-submission-empirical-scaling-laws-under-limited-compute-budgets",
         
           title: "Demo Submission: Empirical Scaling Laws Under Limited Compute Budgets",
         
