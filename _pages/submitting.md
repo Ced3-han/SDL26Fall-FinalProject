@@ -7,7 +7,10 @@ nav: true
 nav_order: 3
 ---
 
-All final projects follow the **ICLR 2026 Blogposts** (`al-folio` / Distill) format and are submitted via a **GitHub Pull Request (PR)** to [Ced3-han/SDL26Fall-FinalProject](https://github.com/Ced3-han/SDL26Fall-FinalProject).
+All final projects for **The Science of Deep Learning (NYU CSCI-GA.3033-134, Fall 2026)** follow the **ICLR 2026 Blogposts** (`al-folio` / Distill) format and are submitted via a **GitHub Pull Request (PR)** to [Ced3-han/SDL26Fall-FinalProject](https://github.com/Ced3-han/SDL26Fall-FinalProject).
+
+- **Final Project Blog Post Deadline**: **December 15, 2026 @ 5:00 PM ET** (Final Project Presentations: December 14–15, 2026)
+- **Course Website**: [The Science of Deep Learning (NYU CSCI-GA.3033-134)](https://pratyushasharma.github.io/teaching/science-of-deep-learning/)
 
 Once your PR passes automated checks and is merged by the course staff, your blog post will automatically appear on the [Projects]({{ '/blog/' | relative_url }}) page.
 

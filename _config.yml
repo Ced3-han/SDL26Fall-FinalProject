@@ -7,9 +7,9 @@ first_name: SDL26Fall
 middle_name:
 last_name: Final Project
 contact_note: >
-  Course final project blog showcase for SDL 2026 Fall.
+  The Science of Deep Learning (NYU CSCI-GA.3033-134, Fall 2026) final project blog showcase.
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Student final project blog posts for SDL 2026 Fall, formatted using the ICLR 2026 Blogposts (Distill / al-folio) template.
+  Final project blog posts for The Science of Deep Learning (NYU CSCI-GA.3033-134, Fall 2026), formatted using the ICLR 2026 Blogposts (Distill / al-folio) template.
 footer_text: >
   SDL26Fall Final Project &middot; Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> (ICLR 2026 Blogposts template).
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
@@ -86,7 +86,7 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # -----------------------------------------------------------------------------
 
 blog_name: SDL26Fall Final Project # blog_name will be displayed in your blog page
-blog_description: Student final project blog posts formatted with the ICLR 2026 Blogposts Distill template
+blog_description: The Science of Deep Learning (NYU CSCI-GA.3033-134, Fall 2026) — Final project blog posts
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 

@@ -52,7 +52,7 @@ Share [docs/STUDENT_GUIDE.md](STUDENT_GUIDE.md) with students. Once submissions 
 
 Before opening the repository to students:
 
-1. **Fill in course metadata**: Replace `[TBD]` placeholders in `_pages/about.md` with official project deadlines and staff contact details.
+1. **Verify course metadata**: Course dates, instructor/TA contacts, and links from [The Science of Deep Learning (NYU CSCI-GA.3033-134)](https://pratyushasharma.github.io/teaching/science-of-deep-learning/) are populated in `_pages/about.md` and `README.md` (Final Project Blog Post Deadline: **December 15, 2026 @ 5:00 PM ET**). Update them there if the schedule changes.
 2. **Handle the demo PR & demo post**:
    - Close (or merge, if you want a second live example) demo PR `#1` (`2026-12-15-group02-attention-sink`) and delete branch `demo/2026-12-15-group02-attention-sink` once you are done testing.
    - Optionally remove the `group01` demo post if you want the homepage to show only real student submissions:

@@ -1,9 +1,13 @@
-# Student Submission Guide (SDL26Fall Final Project)
+# Student Submission Guide — The Science of Deep Learning (Fall 2026)
 
-Final projects for **SDL26Fall** are submitted as scientific blog posts using the **ICLR 2026 Blogposts** (`al-folio` / Distill) template. Every approved and merged Pull Request is automatically compiled and published to the unified course showcase website.
+Final projects for **The Science of Deep Learning (NYU CSCI-GA.3033-134, Fall 2026)** are submitted as scientific blog posts using the **ICLR 2026 Blogposts** (`al-folio` / Distill) template. Every approved and merged Pull Request is automatically compiled and published to the unified course showcase website.
 
+- **Final Project Blog Post Deadline**: **December 15, 2026 @ 5:00 PM ET** (Presentations: December 14–15, 2026; Project weight: 35% of course grade)
+- **Course Website**: https://pratyushasharma.github.io/teaching/science-of-deep-learning/
+- **Brightspace**: https://brightspace.nyu.edu/d2l/home/628908
 - **Course Repository**: https://github.com/Ced3-han/SDL26Fall-FinalProject
 - **Live Course Website**: https://ced3-han.github.io/SDL26Fall-FinalProject/
+- **Course Staff**: Instructor Pratyusha Sharma (`p.sharma@nyu.edu`, OH: Tue 9:00–10:00 AM) · TA Jiahan Li (`jl17319@nyu.edu`, OH: Fri 1:00–2:00 PM)
 - **Reference Examples**:
   - Demo student submission: `_posts/2026-12-15-group01-demo-scaling-laws.md`
   - ICLR 2026 official Distill formatting reference: `_posts/2026-04-27-distill-example.md`
