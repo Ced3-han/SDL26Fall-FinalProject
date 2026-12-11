@@ -56,8 +56,8 @@ def main() -> int:
     if not SLUG_PATTERN.match(slug):
         errors.append(
             f"PR title / slug `{slug}` is invalid. "
-            "It must be all-lowercase and match `2026-MM-DD-groupXX-short-topic` "
-            "(digits, lowercase letters, and hyphens only)."
+            "It must be all-lowercase and match `2026-MM-DD-<nyu-netid>-short-topic` "
+            "(e.g., `2026-12-15-jl17319-scaling-laws`; digits, lowercase letters, and hyphens only)."
         )
 
     if not changed_files:

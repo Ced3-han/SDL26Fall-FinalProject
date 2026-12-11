@@ -18,13 +18,13 @@ Once your PR passes automated checks and is merged by the course staff, your blo
 
 ## 1. Naming Convention
 
-Choose a unique **all-lowercase** slug for your project:
+Choose a unique **all-lowercase** slug using your NYU NetID (for teams, use one member's NetID):
 
 ```text
-2026-MM-DD-groupXX-short-topic
+2026-12-15-<nyu-netid>-short-topic
 ```
 
-For example: `2026-12-15-group01-demo-scaling-laws`.
+For example: `2026-12-15-jl17319-scaling-laws`.
 
 You may **only** add or edit files belonging to your own slug:
 
@@ -57,12 +57,12 @@ htmlwidgets: true
 authors:
   - name: Student One
     affiliations:
-      name: SDL26Fall, Group 01
+      name: NYU CSCI-GA.3033-134 (jl17319)
   - name: Student Two
     affiliations:
-      name: SDL26Fall, Group 01
+      name: NYU CSCI-GA.3033-134
 
-bibliography: 2026-12-15-group01-short-topic.bib
+bibliography: 2026-12-15-jl17319-short-topic.bib
 
 toc:
   - name: Introduction
@@ -77,11 +77,11 @@ toc:
 - **Math**: Wrap inline and display math in `$$ ... $$` (MathJax 3).
 - **Images**: Place files under `assets/img/<SLUG>/` and embed using `figure.liquid` so paths work under the `/SDL26Fall-FinalProject` subpath:
   ```liquid
-  {% raw %}{% include figure.liquid path="assets/img/2026-12-15-group01-short-topic/fig1.png" class="img-fluid rounded z-depth-1" %}{% endraw %}
+  {% raw %}{% include figure.liquid path="assets/img/2026-12-15-jl17319-short-topic/fig1.png" class="img-fluid rounded z-depth-1" %}{% endraw %}
   ```
 - **Interactive HTML plots**: Save under `assets/html/<SLUG>/plot.html` and embed with `relative_url`:
   ```html
-  {% raw %}<iframe src="{{ '/assets/html/2026-12-15-group01-short-topic/plot.html' | relative_url }}" frameborder="0" width="100%" height="460px"></iframe>{% endraw %}
+  {% raw %}<iframe src="{{ '/assets/html/2026-12-15-jl17319-short-topic/plot.html' | relative_url }}" frameborder="0" width="100%" height="460px"></iframe>{% endraw %}
   ```
 - **Citations**: Add entries to `assets/bibliography/<SLUG>.bib` and cite with `<d-cite key="citation_key"></d-cite>`.
 - **Footnotes**: Use `<d-footnote>Your footnote text.</d-footnote>`.
@@ -105,7 +105,7 @@ Then open `http://localhost:8080/SDL26Fall-FinalProject/blog/` in your browser.
 1. **Fork** [Ced3-han/SDL26Fall-FinalProject](https://github.com/Ced3-han/SDL26Fall-FinalProject) to your GitHub account.
 2. Create a new branch, add your files under your `<SLUG>`, and push to your fork.
 3. Open a **Pull Request** against the `main` branch of `Ced3-han/SDL26Fall-FinalProject`.
-4. Set the **PR Title** to your exact `<SLUG>` (e.g., `2026-12-15-group01-short-topic`).
+4. Set the **PR Title** to your exact `<SLUG>` (e.g., `2026-12-15-jl17319-short-topic`).
 5. Wait for the automated **PR Validation** check to turn green. If it fails, read the check log / PR comment, fix the reported issue, and push again.
 6. Course staff will review and merge your PR, after which your blog will go live automatically.
 

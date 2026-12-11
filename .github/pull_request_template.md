@@ -1,18 +1,18 @@
 <!--
   PR Title MUST exactly match your post slug (all lowercase), e.g.:
-  2026-12-15-group01-demo-scaling-laws
+  2026-12-15-jl17319-scaling-laws
 -->
 
 ## Project Information
 
-- **Group**: `groupXX`
+- **NYU NetID(s)**: `jl17319`
 - **Project Title**:
 - **Authors**:
 
 ## Submission Checklist
 
 - [ ] Target branch is `main` of `SDL26Fall-FinalProject`.
-- [ ] **PR Title** exactly matches my post slug (all lowercase): `2026-MM-DD-groupXX-short-topic`.
+- [ ] **PR Title** exactly matches my post slug (all lowercase): `2026-12-15-<nyu-netid>-short-topic` (e.g., `2026-12-15-jl17319-scaling-laws`).
 - [ ] I **only** added or modified files under my own slug:
   - `_posts/<SLUG>.md`
   - `assets/bibliography/<SLUG>.bib` (if using citations)

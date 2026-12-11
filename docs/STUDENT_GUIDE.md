@@ -16,14 +16,14 @@ Final projects for **The Science of Deep Learning (NYU CSCI-GA.3033-134, Fall 20
 
 ## Step 1: Choose Your Unique `<SLUG>`
 
-Every student or team must pick a unique **all-lowercase** `<SLUG>` containing only digits, lowercase letters, and hyphens (`-`):
+Every student or team must pick a unique **all-lowercase** `<SLUG>` using their NYU NetID (for teams, use one member's NetID), containing only digits, lowercase letters, and hyphens (`-`):
 
 ```text
-2026-MM-DD-groupXX-short-topic
+2026-12-15-<nyu-netid>-short-topic
 ```
 
-- **Valid**: `2026-12-15-group01-demo-scaling-laws`
-- **Invalid**: `2026-12-15-Group01_Scaling` (uppercase letters and underscores will fail CI validation)
+- **Valid**: `2026-12-15-jl17319-scaling-laws`
+- **Invalid**: `2026-12-15-JL17319_Scaling` (uppercase letters and underscores will fail CI validation)
 
 ### Allowed File Paths
 
@@ -47,7 +47,7 @@ Automated CI validation **only** permits adding or modifying files that belong t
    ```bash
    git clone https://github.com/<your-github-username>/SDL26Fall-FinalProject.git
    cd SDL26Fall-FinalProject
-   git checkout -b submit/2026-12-15-groupXX-short-topic
+   git checkout -b submit/2026-12-15-jl17319-short-topic
    ```
 
 ---
@@ -57,9 +57,9 @@ Automated CI validation **only** permits adding or modifying files that belong t
 The fastest way to get started is to copy the demo post and rename the files to your `<SLUG>`:
 
 ```bash
-cp _posts/2026-12-15-group01-demo-scaling-laws.md _posts/2026-12-15-groupXX-short-topic.md
-cp assets/bibliography/2026-12-15-group01-demo-scaling-laws.bib assets/bibliography/2026-12-15-groupXX-short-topic.bib
-mkdir -p assets/img/2026-12-15-groupXX-short-topic
+cp _posts/2026-12-15-group01-demo-scaling-laws.md _posts/2026-12-15-jl17319-short-topic.md
+cp assets/bibliography/2026-12-15-group01-demo-scaling-laws.bib assets/bibliography/2026-12-15-jl17319-short-topic.bib
+mkdir -p assets/img/2026-12-15-jl17319-short-topic
 ```
 
 ### 1. Required YAML Front Matter
@@ -82,12 +82,12 @@ mermaid:
 authors:
   - name: Your Name
     affiliations:
-      name: SDL26Fall, Group XX
+      name: NYU CSCI-GA.3033-134 (jl17319)
   - name: Teammate Name
     affiliations:
-      name: SDL26Fall, Group XX
+      name: NYU CSCI-GA.3033-134
 
-bibliography: 2026-12-15-groupXX-short-topic.bib
+bibliography: 2026-12-15-jl17319-short-topic.bib
 
 toc:
   - name: Introduction
@@ -109,13 +109,13 @@ toc:
   - Display: place `$$ ... $$` on its own paragraph surrounded by blank lines.
 - **Static figures** (always use `figure.liquid` so paths work under `/SDL26Fall-FinalProject`):
   ```liquid
-  {% include figure.liquid path="assets/img/2026-12-15-groupXX-short-topic/fig1.png" class="img-fluid rounded z-depth-1" caption="Figure 1: Concise figure caption." %}
+  {% include figure.liquid path="assets/img/2026-12-15-jl17319-short-topic/fig1.png" class="img-fluid rounded z-depth-1" caption="Figure 1: Concise figure caption." %}
   ```
 - **Interactive HTML figures** (e.g., Plotly HTML exports saved under `assets/html/<SLUG>/plot.html`):
   ```html
   <div class="l-page">
     <iframe
-      src="{{ '/assets/html/2026-12-15-groupXX-short-topic/plot.html' | relative_url }}"
+      src="{{ '/assets/html/2026-12-15-jl17319-short-topic/plot.html' | relative_url }}"
       frameborder="0"
       scrolling="no"
       height="450px"
@@ -140,7 +140,7 @@ toc:
 ### 1. Run the Local Validator (No Docker Required)
 
 ```bash
-bash bin/check_local.sh 2026-12-15-groupXX-short-topic
+bash bin/check_local.sh 2026-12-15-jl17319-short-topic
 ```
 
 Verify that it prints `✅ Submission validation passed` before committing.
@@ -167,16 +167,16 @@ Inspect your rendered post to confirm all equations, images, interactive plots, 
 
 1. Commit and push your changes to your fork:
    ```bash
-   git add _posts/2026-12-15-groupXX-short-topic.md \
-           assets/bibliography/2026-12-15-groupXX-short-topic.bib \
-           assets/img/2026-12-15-groupXX-short-topic/
-   git commit -m "Add blog post: 2026-12-15-groupXX-short-topic"
-   git push -u origin submit/2026-12-15-groupXX-short-topic
+   git add _posts/2026-12-15-jl17319-short-topic.md \
+           assets/bibliography/2026-12-15-jl17319-short-topic.bib \
+           assets/img/2026-12-15-jl17319-short-topic/
+   git commit -m "Add blog post: 2026-12-15-jl17319-short-topic"
+   git push -u origin submit/2026-12-15-jl17319-short-topic
    ```
 2. On GitHub, open your fork and click **Contribute → Open pull request** targeting `Ced3-han/SDL26Fall-FinalProject` (`main` branch).
 3. **Critical**: Set the **PR Title** to your exact `<SLUG>`, for example:
    ```text
-   2026-12-15-groupXX-short-topic
+   2026-12-15-jl17319-short-topic
    ```
 4. Complete the checklist in the PR description and click **Create pull request**.
 5. Wait 1–2 minutes for the **PR Validation** check and automated bot comment:
@@ -189,7 +189,7 @@ Inspect your rendered post to confirm all equations, images, interactive plots, 
 
 | Error Message | Cause | Fix |
 |---|---|---|
-| `PR title / slug ... is invalid` | PR title has uppercase characters, spaces, underscores, or wrong date format | Click **Edit** next to the PR title on GitHub and set it to `2026-MM-DD-groupXX-short-topic` |
+| `PR title / slug ... is invalid` | PR title has uppercase characters, spaces, underscores, or wrong date format | Click **Edit** next to the PR title on GitHub and set it to `2026-12-15-<nyu-netid>-short-topic` |
 | `Disallowed file(s): ...` | Modified files outside your `<SLUG>` paths (e.g., `_config.yml` or `.DS_Store`) | Restore or remove those files (`git checkout main -- <file>` or `git rm <file>`) and push again |
 | `references assets/bibliography/... but that file does not exist` | Front matter `bibliography` field does not match an existing `.bib` file | Ensure the filename is `<SLUG>.bib` under `assets/bibliography/`, or remove the field |
 | `exceed the 10 MB per-file limit` | An image, GIF, or media file exceeds 10 MB | Compress or resize the asset below 10 MB, commit, and push |
