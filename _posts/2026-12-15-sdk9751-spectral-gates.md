@@ -377,7 +377,7 @@ First, can we find effective LASER-like interventions through gradient descent? 
 
 Second, is it necessary to attenuate singular values in order of their magnitude? Independent gates outperformed the smooth cutoff in all 24 task–size comparisons. Interestingly, these gates learned to attenuate singular directions across the entire spectrum.
 
-Finally, can gradient descent find effective interventions with less compute than LASER’s explicit search? On FEVER, independent gates surpassed LASER’s best validation score using less than 1% of the compute of the full search.
+Finally, can gradient descent find effective interventions with less compute than LASER’s explicit search? Independent gates surpassed LASER’s best validation score using less than 1% of the compute of the full search.
 
 Perhaps the most interesting finding is that simply attenuating existing singular directions recovered 96.4% of the average performance improvement achieved by rank-1 LoRA, despite requiring substantially fewer trainable parameters. However, this came at the expense of greater forgetting, and improvements did not reliably generalize to other tasks.
 
