@@ -285,7 +285,7 @@ In the main experiment, I gave each method the same training limit, with early s
   </table>
 </div>
 
-[Figure 7](#figure-7) shows the best validation accuracy each method reached as it spent more compute on training updates or LASER search. On FEVER, gradient-based methods substantially outperformed LASER. Independent gates surpassed LASER’s final validation score within 2.5 PFLOPs, while the full LASER search used 102.67 PFLOPs.
+[Figure 7](#figure-7) shows the best validation accuracy each method reached as it spent more compute on training updates or LASER search. On FEVER, gradient-based methods substantially outperformed LASER. By step 20, independent gates reached 75.20% validation accuracy after 0.25 PFLOPs. The full LASER search reached 68.78% after 102.67 PFLOPs.
 LoRA was more compute-efficient than the gates. At 1 PFLOP, both LoRA ranks were above 80% validation accuracy, while independent gates reached 78.95%. At the same 1 PFLOP budget, full fine-tuning reached 78.83%, nearly the same as the gates’ 78.95%. 
 
 
@@ -377,7 +377,7 @@ First, can we find effective LASER-like interventions through gradient descent? 
 
 Second, is it necessary to attenuate singular values in order of their magnitude? Independent gates outperformed the smooth cutoff in all 24 task–size comparisons. Interestingly, these gates learned to attenuate singular directions across the entire spectrum.
 
-Finally, can gradient descent find effective interventions with less compute than LASER’s explicit search? By learning how much to attenuate each singular direction independently, I was able to find better interventions through gradient descent than LASER found through explicit search, using less than 3% of its compute budget.
+Finally, can gradient descent find effective interventions with less compute than LASER’s explicit search? On FEVER, independent gates surpassed LASER’s best validation score using less than 1% of the compute of the full search.
 
 Perhaps the most interesting finding is that simply attenuating existing singular directions recovered 96.4% of the average performance improvement achieved by rank-1 LoRA, despite requiring substantially fewer trainable parameters. However, this came at the expense of greater forgetting, and improvements did not reliably generalize to other tasks.
 
