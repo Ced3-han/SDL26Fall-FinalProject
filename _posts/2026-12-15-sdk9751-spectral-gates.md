@@ -38,7 +38,7 @@ While their method proved to be effective across many different models and tasks
 3. Each candidate edit requires a pass over the validation set. Could gradient descent find an edit that works as well with less compute?
 
 ## Initial Exploration
-To begin exploring these ideas, I started by asking whether edits that improve accuracy also lower the loss I’d use for training. I tested each of the 588 edits LASER would have considered on Qwen3-0.6B Base, trying seven cutoffs on each of its 84 MLP projections. I applied each edit separately to the original model and measured both answer accuracy and answer cross-entropy on ~13,000 examples from the CounterFact benchmark <a href="#meng2022counterfact"><d-cite key="meng2022counterfact"></d-cite></a>, which I use to evaluate the model’s ability to recall factual knowledge. In [Figure 1](#figure-1), I plot the results of this experiment. A majority of the edits worsen both loss and accuracy, or improve one at the expense of the other. However, ~10% of the tested edits improved both metrics, which gave me sufficient confidence that I might be able to find LASER-like interventions via gradient descent.
+To begin exploring these ideas, I started by asking whether edits that improve accuracy also lower the loss I’d use for training. I tested each of the 588 edits LASER would have considered on Qwen3-0.6B Base, trying seven cutoffs on each of its 84 MLP projections. I applied each edit separately to the original model and measured both answer accuracy and answer cross-entropy on ~13,000 examples from the CounterFact benchmark <a href="#meng2022counterfact"><d-cite key="meng2022counterfact"></d-cite></a>, which I use to evaluate the model’s ability to recall factual knowledge. In [Figure 1](#figure-1), I plot the results of this experiment. Most edits worsened both loss and accuracy or improved one at the expense of the other. However, ~10% of the tested edits improved both metrics, which gave me sufficient confidence that I might be able to find LASER-like interventions via gradient descent.
 
 
 <style>
@@ -66,7 +66,7 @@ c = C\,s(b), \qquad g_i = s\!\left(\frac{c-i}{T}\right),
 \qquad s(x)=\frac{1}{1+e^{-x}}.
 $$
 
-Here $$C$$ is a fixed upper bound on the cutoff, and $$T$$ controls how sharply the gates attenuate around it. Moving the cutoff changes how many components are kept near full strength. In practice, I set $$T=r/32$$, where $$r$$ is the number of singular components in the matrix. I wanted training to start near the original model. As a result, I set the upper bound to $$C=r+2T\log(99)$$ and initialize the cutoff at $$c=r+T\log(99)$$. This puts the smallest gate at 0.99 at initialization, so every component starts nearly fully retained. By construction, gate values decrease with rank, so a smaller singular value can never get a larger gate value than a larger singular value. As $$T$$ approaches zero, the transition approaches LASER’s hard cutoff. In the demo below, adjust $$b$$ to move the cutoff and $$T$$ to change the sharpness of the transition. To reiterate, this approach only requires 1 learnable parameter per matrix.
+Here $$C$$ is a fixed upper bound on the cutoff, and $$T$$ controls how sharply the gates attenuate around it. Moving the cutoff changes how many components are kept near full strength. In practice, I set $$T=r/32$$, where $$r$$ is the number of singular components in the matrix. I wanted training to start near the original model. As a result, I set the upper bound to $$C=r+2T\log(99)$$ and initialize the cutoff at $$c=r+T\log(99)$$. This puts the smallest gate at 0.99 at initialization, so every component starts nearly fully retained. By construction, gate values decrease with rank, so a smaller singular value can never get a larger gate value than a larger singular value. As $$T$$ approaches zero, the transition approaches LASER’s hard cutoff. In the demo below, adjust $$b$$ to move the cutoff and $$T$$ to change the sharpness of the transition. To reiterate, this approach only requires one learnable parameter per matrix.
 
 <div style="margin-bottom: 2rem;">
   <iframe
@@ -164,7 +164,7 @@ In [Figure 3](#figure-3), I report the results more granularly, by task, adaptat
 {% include figure.liquid path="assets/img/2026-12-15-sdk9751-spectral-gates/specialist-gains.png" class="img-fluid" alt="Three horizontal grouped bar charts show the change from the base model for smooth cutoff, independent gates, and rank-1 LoRA on eight tasks at 0.6B, 1.7B, and 4B." caption="<strong>Figure 3.</strong> Improvement in performance on held-out data relative to the base model, by task, adaptation method, and model size." %}
 </div>
 
-**Smooth cutoff results.** I was relatively impressed by the performance of this method, as despite only requiring 84-108 parameters, gradient descent was able to find solutions that could very significantly improve performance on select datasets at all model scales, like WikidataQA. However, it is clear that performance is inconsistent and dependent on the task. At 4B, three tasks stayed essentially at their base-model scores: Bios Gender, HotpotQA, and TruthfulQA. For Bios Gender, there was little room to improve: the 4B base model was already at 99.41% accuracy. Also, concerningly, the smooth cutoff’s average gain over the base model fell by 59% from 0.6B to 4B, compared with 26% for independent gates and 22% for LoRA. 
+**Smooth cutoff results.** I was relatively impressed by the performance of this method, as despite only requiring 84-108 parameters, gradient descent was able to find solutions that could substantially improve performance on select datasets at all model scales, like WikidataQA. However, it is clear that performance is inconsistent and dependent on the task. At 4B, three tasks stayed essentially at their base-model scores: Bios Gender, HotpotQA, and TruthfulQA. For Bios Gender, there was little room to improve: the 4B base model was already at 99.41% accuracy. Also, concerningly, the smooth cutoff’s average gain over the base model fell by 59% from 0.6B to 4B, compared with 26% for independent gates and 22% for LoRA. This might mean that this approach does not scale well.
 
 **Independent gates results.** Independent gates outperformed both the base model and the smooth cutoff in all 24 task–size comparisons. Independent gates use more trainable parameters than the smooth cutoff, so their advantage could come from being able to attenuate singular values out of singular-value order, from having more parameters, or from both. The size of the gain still depended on the task. For example, independent gates improved CounterFact by about 33–35 points across the three model sizes, while HotpotQA improved by only about 3–4 points. Given these results, I focus on independent gates in most of the experiments that follow.
 
@@ -172,13 +172,26 @@ In [Figure 3](#figure-3), I report the results more granularly, by task, adaptat
 
 ### Which singular components do the gates attenuate?
 
-[Figure 4](#figure-4) shows how much each method attenuates the singular components on Qwen3-0.6B Base, pooling all eight tasks. At each gate value on the horizontal axis, the curve gives the fraction of components with a gate at or below that value. Both curves rise steeply near 1. About 82% of components retain at least 95% of their original strength with independent gates, and about 89% do with the smooth cutoff. The smooth cutoff also nearly shuts off more components. About 6.8% retain 5% of their original strength or less, compared with 0.8% for independent gates. Independent gates use intermediate values more often.
+[Figure 4](#figure-4) shows how much each method attenuates the singular components on Qwen3-0.6B Base, pooling all eight tasks. At each gate value on the horizontal axis, the curve gives the fraction of components with a gate at or below that value. Both curves rise steeply near 1. About 82% of components retain at least 95% of their original strength with independent gates, and about 89% do with the smooth cutoff. The smooth cutoff also nearly shuts off more components. About 6.8% retain 5% of their original strength or less, compared with 0.8% for independent gates. Independent gates use intermediate values more often ([Table 4](#table-4)).
 
 <div id="figure-4" class="row justify-content-center">
   <div class="col-sm-12">
     {% include figure.liquid path="assets/img/2026-12-15-sdk9751-spectral-gates/learned-gate-cdf-comparison.png" class="img-fluid" alt="Cumulative distributions of independent and smooth cutoff gate multipliers across eight tasks" %}
     <div class="caption" style="color: var(--global-text-color);"><strong>Figure 4.</strong> Cumulative distributions of learned gate multipliers for Qwen3-0.6B Base, pooling eight tasks. Dashed lines mark multipliers of 0.05 and 0.95.</div>
   </div>
+</div>
+
+<div id="table-4" class="table-responsive">
+  <table class="table table-sm">
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 4.</strong> Distribution of learned gate multipliers across eight tasks on Qwen3-0.6B Base.</caption>
+    <thead>
+      <tr><th scope="col">Method</th><th scope="col" class="text-end">Nearly off<br>≤ 0.05</th><th scope="col" class="text-end">Partially weakened<br>&gt; 0.05 and &lt; 0.95</th><th scope="col" class="text-end">Nearly open<br>≥ 0.95</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Smooth cutoff</th><td class="text-end">6.8%</td><td class="text-end">4.2%</td><td class="text-end">89%</td></tr>
+      <tr><th scope="row">Independent gates</th><td class="text-end">0.81%</td><td class="text-end">17.39%</td><td class="text-end">81.79%</td></tr>
+    </tbody>
+  </table>
 </div>
 
 [Figure 5](#figure-5) shows where in the spectrum that attenuation happens. Within each matrix, I order the singular values from largest to smallest and average the gate values, $$g_i$$, in groups of 32 ranks across matrices and tasks. As expected from its design, the smooth cutoff concentrates attenuation at the small end of the spectrum. Its mean gate is about 0.99 for the largest quarter of singular values and 0.80 for the smallest quarter. Independent gates average about 0.94 throughout the spectrum. The two figures together show that independent gates can strongly suppress individual components even though their mean gate value is similar across ranks.
@@ -193,7 +206,7 @@ In [Figure 3](#figure-3), I report the results more granularly, by task, adaptat
 ### Do gates trained on one task transfer to others?
 So far, I’ve evaluated each set of gates on the task it was trained on. However, it is unclear if the gates are learning attenuations that generally improve performance on various language modeling tasks or learning attenuations that are task specific. To test this, I evaluate each trained intervention on the other seven tasks without retraining and measure how much each score changes relative to the base model.
 
-In [Figure 6](#figure-6), I average those changes across the 56 training–evaluation pairs for each method and model size. Seven of the nine method–size combinations hurt performance on average, with smooth cutoff and rank-1 LoRA at 0.6B being the only exceptions. Average transfer got worse as model size increased. In the appendix I include heatmaps which document each transfer evaluation [result](#transfer-heatmaps). From this data, I found some results that tell an interesting story. 
+In [Figure 6](#figure-6), I average those changes across the 56 training–evaluation pairs for each method and model size. Seven of the nine method–size combinations hurt performance on average, with smooth cutoff and rank-1 LoRA at 0.6B being the only exceptions. Average transfer performance declined as model size increased. In the appendix I include heatmaps which document each transfer evaluation [result](#transfer-heatmaps). From this data, I found some results that tell an interesting story. 
 
 <div id="figure-6" class="row justify-content-center">
   <div class="col-sm-12">
@@ -203,11 +216,11 @@ In [Figure 6](#figure-6), I average those changes across the 56 training–evalu
 </div>
 
 
-[Table 4](#table-4) shows three pairs where I expected some transfer. CounterFact and WikidataQA both ask the model to recall facts, and gates trained on either task improved the other at all three sizes. I also expected some transfer in both directions between HotpotQA and WikidataQA because both ask the model to recall facts without supporting passages. The transfer was asymmetric. HotpotQA gates improved WikidataQA at all three sizes. In the reverse direction, HotpotQA scores barely changed at 0.6B and dropped at 1.7B and 4B. As another comparison, Bios Gender and Bios Profession use the same exact biographies as input text, but ask for different labels. At 0.6B and 1.7B, transferring between them hurt in both directions. At 4B, the gender gates helped profession prediction, while the reverse had essentially no effect. These results suggest that transfer depends more on the task than on the inputs, and even closely related tasks do not necessarily transfer well.
+[Table 5](#table-5) shows three pairs where I expected some transfer. CounterFact and WikidataQA both ask the model to recall facts, and gates trained on either task improved the other at all three sizes. I also expected some transfer in both directions between HotpotQA and WikidataQA because both ask the model to recall facts without supporting passages. The transfer was asymmetric. HotpotQA gates improved WikidataQA at all three sizes. In the reverse direction, HotpotQA scores barely changed at 0.6B and dropped at 1.7B and 4B. As another comparison, Bios Gender and Bios Profession use the same biographies as input text, but ask for different labels. At 0.6B and 1.7B, transferring between them hurt in both directions. At 4B, the gender gates helped profession prediction, while the reverse had essentially no effect. These results suggest that transfer depends more on the task than on the inputs, and even closely related tasks do not necessarily transfer well.
 
-<div id="table-4" class="table-responsive">
+<div id="table-5" class="table-responsive">
   <table class="table table-sm">
-    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 4.</strong> Selected transfers for independent gates. Values show the change from the base model in points.</caption>
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 5.</strong> Selected transfers for independent gates. Values show the change from the base model in points.</caption>
     <thead>
       <tr><th scope="col">Train on</th><th scope="col">Evaluate on</th><th scope="col">0.6B</th><th scope="col">1.7B</th><th scope="col">4B</th></tr>
     </thead>
@@ -226,11 +239,11 @@ In [Figure 6](#figure-6), I average those changes across the 56 training–evalu
 We've established that gates trained on a single task do not reliably improve performance on other tasks. Would the gates generalize better if I trained them on all eight tasks at once? To study this, I fit one set of independent gates for each model size. I alternate between the eight tasks, giving each the same number of optimizer updates. This means smaller datasets are sampled more frequently relative to their size. I train with early stopping on validation score and a maximum training budget equivalent to four passes over the combined training set. I then select one checkpoint by average validation score across the eight tasks and evaluate it on held-out data.
 
 
-[Table 5](#table-5) compares one shared set of gates with the base model and with gates trained separately for each task. [Figure A4](#figure-a4) shows the comparison for each task. One shared set of gates retained 98.8%, 98.3%, and 96.9% of the average held-out score of the task-specific gates at 0.6B, 1.7B, and 4B, respectively. Interestingly, the gap between shared and task-specific gates grew with model size. One set of gates can do nearly as well as eight separate sets on the tasks it was trained on. Does that performance carry over to tasks it never saw during training?
+[Table 6](#table-6) compares one shared set of gates with the base model and with gates trained separately for each task. [Figure A4](#figure-a4) shows the comparison for each task. One shared set of gates retained 98.8%, 98.3%, and 96.9% of the average held-out score of the task-specific gates at 0.6B, 1.7B, and 4B, respectively. Interestingly, the gap between shared and task-specific gates grew with model size. One set of gates can do nearly as well as eight separate sets on the tasks it was trained on. Does that performance carry over to tasks it never saw during training?
 
-<div id="table-5" class="table-responsive">
+<div id="table-6" class="table-responsive">
   <table class="table table-sm">
-    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 5.</strong> One set of independent gates trained jointly on all eight tasks, compared with gates trained separately on each task and the base model. Held-out scores are averaged equally across tasks.</caption>
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 6.</strong> One set of independent gates trained jointly on all eight tasks, compared with gates trained separately on each task and the base model. Held-out scores are averaged equally across tasks.</caption>
     <thead>
       <tr><th scope="col">Qwen3 Base size</th><th scope="col">Base model</th><th scope="col">One shared gate set</th><th scope="col">Task-specific gates</th><th scope="col">Shared − task-specific</th></tr>
     </thead>
@@ -242,13 +255,13 @@ We've established that gates trained on a single task do not reliably improve pe
   </table>
 </div>
 
-To determine this, I evaluated these checkpoints on three benchmarks with tasks outside the training mix: ARC-Easy, HellaSwag, and WinoGrande. ARC-Easy <a href="#clark2018arc"><d-cite key="clark2018arc"></d-cite></a> asks the model to answer multiple-choice grade-school science questions. HellaSwag <a href="#zellers2019hellaswag"><d-cite key="zellers2019hellaswag"></d-cite></a> asks it to choose the most plausible continuation of an everyday situation. WinoGrande <a href="#sakaguchi2020winogrande"><d-cite key="sakaguchi2020winogrande"></d-cite></a> asks it to fill in a blank with one of two nouns, using context and common sense to decide which one fits. [Table 6](#table-6) shows how the shared gates performed relative to the base model. Of the three benchmarks, ARC-Easy is closest to the factual question-answering tasks in the training mix. It was also the only benchmark to improve relative to the base model, although the improvement diminished with model size, from 4.3 points at 0.6B to 3.6 at 1.7B and 1.9 at 4B. The shared gates hurt performance on HellaSwag and WinoGrande at all three sizes. It is clear that performance benefits do not extend reliably to benchmarks outside the training mix.
+To determine this, I evaluated these checkpoints on three benchmarks with tasks outside the training mix: ARC-Easy, HellaSwag, and WinoGrande. ARC-Easy <a href="#clark2018arc"><d-cite key="clark2018arc"></d-cite></a> asks the model to answer multiple-choice grade-school science questions. HellaSwag <a href="#zellers2019hellaswag"><d-cite key="zellers2019hellaswag"></d-cite></a> asks it to choose the most plausible continuation of an everyday situation. WinoGrande <a href="#sakaguchi2020winogrande"><d-cite key="sakaguchi2020winogrande"></d-cite></a> asks it to fill in a blank with one of two nouns, using context and common sense to decide which one fits. [Table 7](#table-7) shows how the shared gates performed relative to the base model. Of the three benchmarks, ARC-Easy is closest to the factual question-answering tasks in the training mix. It was also the only benchmark to improve relative to the base model, although the improvement diminished with model size, from 4.3 points at 0.6B to 3.6 at 1.7B and 1.9 at 4B. The shared gates hurt performance on HellaSwag and WinoGrande at all three sizes. It is clear that performance benefits do not extend reliably to benchmarks outside the training mix.
 
 
 
-<div id="table-6" class="table-responsive">
+<div id="table-7" class="table-responsive">
   <table class="table table-sm">
-    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 6.</strong> Accuracy change from the base model, in percentage points, after applying the shared gates to benchmarks outside the eight-task training mix.</caption>
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 7.</strong> Accuracy change from the base model, in percentage points, after applying the shared gates to benchmarks outside the eight-task training mix.</caption>
     <thead>
       <tr><th scope="col">Benchmark</th><th scope="col">0.6B</th><th scope="col">1.7B</th><th scope="col">4B</th></tr>
     </thead>
@@ -262,12 +275,12 @@ To determine this, I evaluated these checkpoints on three benchmarks with tasks 
 
 
 ### At the same compute budget, which method performs the best?
-In the main experiment, I gave each method the same training limit, with early stopping. But one update can cost more for one method than for another. That raises a different question: which method gets the best score for the same amount of computation? To explore this, I consider Qwen3-0.6B Base and the FEVER dataset. I compare independent gates, rank-1 LoRA, rank-8 LoRA, full fine-tuning, and LASER. In [Table 7](#table-7), I report the cost of a single training step for the four gradient-based methods and the cost of one search candidate for LASER. For a training step, I calculate the FLOPs from the matrix dimensions in the forward and backward passes and add the cost of the Adam update. For a LASER candidate, I count the work to construct one reduced-rank matrix and score the edited model on all ~2,600 FEVER validation examples. I train each of the four gradient-based methods for 200 optimizer updates without early stopping. I evaluate every 10 steps through step 100, then every 25 steps through step 200. LASER is scored after each of the 588 candidates it tests. I conduct LASER's search starting from the last MLP block and move towards the front of the model, consistent with the original paper <a href="#sharma2024laser"><d-cite key="sharma2024laser"></d-cite></a>. For the training runs, I count only the FLOPs spent on training updates, omitting evaluation. For LASER, I also count evaluation because it is how the search decides which edits to keep.
+In the main experiment, I gave each method the same training limit, with early stopping. But one update can cost more for one method than for another. That raises a different question: which method gets the best score for the same amount of computation? To explore this, I consider Qwen3-0.6B Base and the FEVER dataset. I compare independent gates, rank-1 LoRA, rank-8 LoRA, full fine-tuning, and LASER. In [Table 8](#table-8), I report the cost of a single training step for the four gradient-based methods and the cost of one search candidate for LASER. For a training step, I calculate the FLOPs from the matrix dimensions in the forward and backward passes and add the cost of the Adam update. For a LASER candidate, I count the work to construct one reduced-rank matrix and score the edited model on all ~2,600 FEVER validation examples. I train each of the four gradient-based methods for 200 optimizer updates without early stopping. I evaluate every 10 steps through step 100, then every 25 steps through step 200. LASER is scored after each of the 588 candidates it tests. I conduct LASER's search starting from the last MLP block and move towards the front of the model, consistent with the original paper <a href="#sharma2024laser"><d-cite key="sharma2024laser"></d-cite></a>. For the training runs, I count only the FLOPs spent on training updates, omitting evaluation. For LASER, I also count evaluation because it is how the search decides which edits to keep.
 
 
-<div id="table-7" class="table-responsive">
+<div id="table-8" class="table-responsive">
   <table class="table table-sm">
-    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 7.</strong> Compute for one training update or one LASER candidate on FEVER.</caption>
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 8.</strong> Compute for one training update or one LASER candidate on FEVER.</caption>
     <thead>
       <tr><th scope="col">Method</th><th scope="col">TFLOPs</th></tr>
     </thead>
@@ -298,13 +311,13 @@ LoRA was more compute-efficient than the gates. At 1 PFLOP, both LoRA ranks were
 
 
 ### At the same parameter count, which method performs better?
-In my main experiment, I found that rank-1 LoRA generally outperforms independent gates. However, LoRA has significantly more parameters than our approach (recall [Table 2](#table-2)). To study this, I compare the two methods on the FEVER dataset with Qwen3-0.6B Base, giving each 86,016 trainable parameters. Independent gates use that budget across all 84 MLP projections. Rank-1 LoRA uses 4,096 parameters per projection, so I apply it to 21 MLP projections. To account for sensitivity to the choice of projections, I repeat the experiment with three randomly selected sets of 21 projections. I use the same early-stopping rule for both methods. I select the checkpoint with the best validation score and evaluate it on a held-out set of data.
+In my main experiment, I found that rank-1 LoRA generally outperforms independent gates. However, LoRA has significantly more trainable parameters than our approach (recall [Table 2](#table-2)). To study this, I compare the two methods on the FEVER dataset with Qwen3-0.6B Base, giving each 86,016 trainable parameters. Independent gates use that budget across all 84 MLP projections. Rank-1 LoRA uses 4,096 parameters per projection, so I apply it to 21 MLP projections. To account for sensitivity to the choice of projections, I repeat the experiment with three randomly selected sets of 21 projections. I use the same early-stopping rule for both methods. I select the checkpoint with the best validation score and evaluate it on a held-out set of data.
 
-[Table 8](#table-8) shows the matched-parameter results alongside the rank-1 LoRA result from the main experiment.
+[Table 9](#table-9) shows the matched-parameter results alongside the rank-1 LoRA result from the main experiment.
 
-<div id="table-8" class="table-responsive">
+<div id="table-9" class="table-responsive">
   <table class="table table-sm">
-    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 8.</strong> FEVER accuracy for independent gates and rank-1 LoRA. The entry for 21 projections is the mean ± sample standard deviation across three random placements.</caption>
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 9.</strong> FEVER accuracy for independent gates and rank-1 LoRA. The entry for 21 projections is the mean ± sample standard deviation across three random placements.</caption>
     <thead>
       <tr><th scope="col">Method</th><th scope="col">Trainable parameters</th><th scope="col">Validation accuracy (%)</th><th scope="col">Held-out accuracy (%)</th></tr>
     </thead>
@@ -320,13 +333,13 @@ At the same parameter count, the two methods were close. Rank-1 LoRA averaged 79
 
 
 ### How much does the model forget?
-So far, I’ve looked at what the model gains from fitting gates to a task. What does it forget? Biderman et al. <a href="#biderman2024lora"><d-cite key="biderman2024lora"></d-cite></a> found that LoRA preserved more of the base model’s performance on other tasks than full fine-tuning did. I use rank-1 LoRA as a comparison and ask how much each method changes the model’s ability to predict ordinary web text. For each training task, I take the selected independent-gate and rank-1 LoRA checkpoints and measure their next-token loss on the same 2,048 FineWeb <a href="#penedo2024fineweb"><d-cite key="penedo2024fineweb"></d-cite></a> documents, totaling approximately 1.43 million tokens. I compare each checkpoint with the base model of the same size. An increase in loss means the adapted model predicts that web text worse.
+So far, I’ve looked at what the model gains from fitting gates to a task. What does it forget? Biderman et al. <a href="#biderman2024lora"><d-cite key="biderman2024lora"></d-cite></a> found that LoRA preserved more of the base model’s performance on other tasks than full fine-tuning did. I use rank-1 LoRA as a comparison and ask how much each method changes the model’s ability to predict ordinary web text. For each training task, I take the selected independent-gate and rank-1 LoRA checkpoints and measure their next-token loss on the same 2,048 FineWeb <a href="#penedo2024fineweb"><d-cite key="penedo2024fineweb"></d-cite></a> documents, totaling approximately 1.43 million tokens. I compare each checkpoint with the base model of the same size. An increase in loss means the adapted model predicts that web text less accurately.
 
-[Table 9](#table-9) shows how much FineWeb loss changed for each training task. Both methods increased FineWeb loss in all 24 task–size comparisons. However, independent gates consistently led to more forgetting than rank-1 LoRA. At each model size, the average increase in loss was more than twice as large for independent gates as for LoRA. Interestingly, the average increase in loss decreased with model size for both methods.
+[Table 10](#table-10) shows how much FineWeb loss changed for each training task. Both methods increased FineWeb loss in all 24 task–size comparisons. However, independent gates consistently led to more forgetting than rank-1 LoRA. At each model size, the average increase in loss was more than twice as large for independent gates as for LoRA. Interestingly, the average increase in loss decreased with model size for both methods.
 
-<div id="table-9" class="table-responsive">
+<div id="table-10" class="table-responsive">
   <table class="table table-sm">
-    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 9.</strong> Change in FineWeb next-token loss from the same-size base model, in nats per token. Higher values mean worse prediction.</caption>
+    <caption style="caption-side: top; color: var(--global-text-color);"><strong>Table 10.</strong> Change in FineWeb next-token loss from the same-size base model, in nats per token. Higher values mean worse prediction.</caption>
     <colgroup span="1"></colgroup>
     <colgroup span="2"></colgroup>
     <colgroup span="2"></colgroup>
@@ -367,7 +380,7 @@ Lu et al. propose *Deletion Tuning* <a href="#lu2026deletion"><d-cite key="lu202
 
 My largest constraint was total compute. This led to the following limitations:
 1. I trained most configurations once. More compute would be required to establish performance across training seeds.
-2. I only consider one model family, Qwen3 Base, and only on models up to 4B. Repeating the experiments with more model families and larger checkpoints would show how stable these patterns are. 
+2. I considered only one model family, Qwen3 Base, and only models with up to 4B parameters. Repeating the experiments with more model families and larger checkpoints would show how stable these patterns are. 
 3. Finally, I compared methods at matched parameter and compute budgets on FEVER with Qwen3-0.6B Base. Extending these experiments to more datasets and larger models would help confirm these results.
 
 ## Conclusion
@@ -410,5 +423,5 @@ Rows show the task used for training, and columns show the task used for evaluat
 
 <div id="figure-a4">
   {% include figure.liquid path="assets/img/2026-12-15-sdk9751-spectral-gates/joint-by-task.png" class="img-fluid" alt="Shared and task-specific gates score similarly on Bios Gender and Epistemic Reasoning. The largest gap is on HotpotQA at 4B, where shared gates trail by 6.08 points." %}
-  <div class="caption" style="color: var(--global-text-color);"><strong>Figure A4.</strong> Held-out scores for gates trained on all eight tasks and gates trained on each task separately. The gap is the shared score minus the task-specific score in percentage points. Each panel uses the same scale with a different starting point.</div>
+  <div class="caption" style="color: var(--global-text-color);"><strong>Figure A4.</strong> Held-out scores for gates trained on all eight tasks and gates trained on each task separately. The gap is the shared score minus the task-specific score in percentage points.</div>
 </div>
