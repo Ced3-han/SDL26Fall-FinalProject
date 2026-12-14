@@ -80,7 +80,7 @@ toc:
   - name: AI Usage
 ---
 
-{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/lossLandscapeUpdate.gif" class="img-fluid rounded z-depth-1" caption="Figure 1: ..." %}
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/lossLandscapeUpdate.gif" class="img-fluid" caption="After the same LoRA finetuning on Python code, the SAM pretrained model forgets less of its pretraining data than the AdamW pretrained model beacuse its whole update moves along flatter directions of the pretraining loss. Each dot travels from a pretrained model to its finetuned model. The height is the rise in loss on held out web text." %}
 
 ## Motivation
 
@@ -88,7 +88,11 @@ Watts et al. showed that models pretrained with Sharpness Aware Minimization (SA
 
 Recently, LoRA (Low-Rank Adaptation) <d-cite key="hu2022lora"></d-cite> has become a popular way to finetune LLMs rather than full finetuning. Deeper investigation into LoRA by Shuttleworth et al. <d-cite key="shuttleworth2025lora"></d-cite> found that LoRA creates *intruder dimensions* (new high-rank singular vectors in the weight matrices completely different from the pretrained model). Furthermore, they noted that LoRA models with intruders forget more of their pretraining data.
 
-Putting these ideas together, I wondered if models trained with Watts et al.'s Sharpness-Aware Pretraining can reduce Shuttleworth et al.'s reported LoRA forgetting. How does SAM pretraining affect intruder dimensions (how many form, how strong, how flat the pretraining loss is along them), and how does that manifest in terms of forgetting. My central hypothesis:
+Putting these ideas together, I wondered if models trained with Watts et al.'s Sharpness-Aware Pretraining can reduce Shuttleworth et al.'s reported LoRA forgetting. How does SAM pretraining affect intruder dimensions (how many form, how strong, how flat the pretraining loss is along them), and how does that manifest in terms of forgetting. 
+
+## Introduction
+
+My central hypothesis:
 
 The forgetting caused by an intruder grows with the curvature of the pretraining loss along that intruder's direction.
 
@@ -104,18 +108,41 @@ In this blog post I explore:
 4. What mechanisms impact forgetting?
   - less or weaker intruders, the same intruders in flatter directions, both? Neither?
 
-Forgetting grows with the curvature of the pretraining loss along the whole finetuning update, not along individual intruder dimensions.
-
-## Introduction
-
 ### SAM pretraining and forgetting
 
+Tests whether models pretrained with sharpness-aware minimization (SAM) forget less after LoRA fine-tuning, and whether that happens through fewer intruder dimensions or through flatter curvature along them. Building on Watts et al. (2026), *Sharpness-Aware Pretraining Mitigates Catastrophic Forgetting*, and Shuttleworth et al. (2025), *LoRA vs Full Fine-tuning: An Illusion of Equivalence*.
 
 ### LoRA intruder dimensions
 
+Shuttleworth et al.'s Algorithm 1 <d-cite key="shuttleworth2025lora"></d-cite>:
+
+- for each weight matrix: take top 10 singular vectors of the finetuned matrix and compare against each singular vector of the base matrix using cosine similarity.
+- intruder if a finetuned vector's highest similarity is below a threshold $$\varepsilon$$
+- check all 56 attention and MLP matrices (560 vectors/model) and do an $$\varepsilon$$ sweep from 0.3-0.9.
+- LoRA's update is added to the original weights first so intruders are counted in the same full weight matrices as full finetuning.
 
 ### Forgetting and curvature
 
+Equation 3 from Watts et al. <d-cite key="watts2026sharpness"></d-cite>:
+
+$$
+\underbrace{\mathcal{L}_{PT}(\theta_{FT}) - \mathcal{L}_{PT}(\theta_{PT})}_{\text{LHS: forgetting}}
+\;\approx\;
+\underbrace{\tfrac{1}{2}\,\Delta_{FT}^\top H\, \Delta_{FT}}_{\text{RHS: curvature term}}
+$$
+
+- $$\theta_{PT}$$: base model
+- $$\theta_{FT}$$: finetuned model
+- $$\Delta_{FT} = \theta_{FT} - \theta_{PT}$$: the finetuning update
+- $$H$$: Hessian (curvature) of the pretraining loss
+- $$\mathcal{L}_{PT}$$: loss on the DCLM evaluation set.
+- **LHS:**
+  - measured in nats/token (like loss)
+  - Higher → more forgetting.
+  - standard error ≈ 0.003 (std dev of per-row losses divided by $$\sqrt{19500}$$ rows)
+- **RHS:**
+  - approximates forgetting as (distance moved)² × (curvature along update)
+  - will be computed along intruder directions using Hessian-vector products to test if SAM's intruders end up in flatter directions
 
 ### Hypothesis
 
