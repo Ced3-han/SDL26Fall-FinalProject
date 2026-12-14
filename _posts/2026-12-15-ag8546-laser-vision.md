@@ -250,7 +250,7 @@ Shrinking does not forget the rare training images (their training accuracy stay
 - **The part calibration misses on GPT-J:** LASER also sharpens the true answer (Ireland 19% → 72%); explaining that remaining 22% of the CounterFact gain is open.
 - **Multi-token answers** on the paper's other datasets (HotpotQA, TruthfulQA, BIG-bench), scoring whole answers and calibrating each answer option.
 - **Known noise in language:** fine-tune on facts with 40% of answers corrupted and test whether LASER, or a cut of the update, restores the true answers, as CIFAR-10N does for vision.
-- **Mean-ablation in language models:** are LASER's strongest directions in the last MLP also constant offsets, as in ViT?
+- **Mean-ablation in language models:** a first test on Pythia-1.4B (layer 23 MLP-in, the matrix LASER edits; `llm_mean_ablate.py`, report half) gives a different picture from ViT. The top direction's output is 75% constant, yet replacing it with its average drops recall from 10.0% to 1.0%, about as much as deleting it (1.3%). The average here is over all token positions, and language models put massive activations on the first token <d-cite key="sun2024massive"></d-cite>, so a per-position average is the fair next test.
 
 ## Appendix
 
