@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape-background dataset explorer</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 36rem; margin: auto; padding: .65rem; font: .9rem/1.4 system-ui, sans-serif; }
+  .controls { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+  label { display: grid; gap: .2rem; }
+  select { font: inherit; padding: .25rem; }
+  p { margin: .55rem 0; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+  th, td { padding: .2rem; }
+  th:first-child { width: 4rem; }
+  .tile { width: 100%; max-width: 96px; aspect-ratio: 1; margin: auto; image-rendering: pixelated;
+    background: url('../../img/2026-12-15-es6912-shortcut-learning/es6912-dataset-examples.png') no-repeat;
+    background-size: 900% 600%; }
+  .status { display: block; margin-top: .15rem; font-size: .75rem; }
+  .match { font-weight: 700; }
+  @media (max-width: 420px) { table { font-size: .8rem; } th:first-child { width: 3.25rem; } }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label>Background family
+    <select id="family">
+      <option>Solid</option><option>Gradient</option><option>Stripes</option>
+      <option>Checker</option><option>Noise</option><option>Blobs</option>
+    </select>
+  </label>
+</div>
+<p id="variation" aria-live="polite"></p>
+<table>
+  <caption>Columns show the shape signaled by the background. Rows show the true shape.</caption>
+  <thead><tr><th scope="col">Shape</th><th scope="col">Triangle cue</th><th scope="col">Circle cue</th><th scope="col">Square cue</th></tr></thead>
+  <tbody id="examples"></tbody>
+</table>
+<noscript>Enable JavaScript to use the dataset explorer.</noscript>
+<script>
+  const names = ['Triangle', 'Circle', 'Square'];
+  const variation = [
+    'Each class has a different typical gray level. The exact shade varies.',
+    'Each class has a different typical gradient direction. The angle varies.',
+    'Each class has a different typical stripe direction. The angle and offset vary; stripe width stays fixed.',
+    'Each class has a different typical block size. The size and offsets vary.',
+    'Each class has a different noise variance. The individual pixel values vary.',
+    'Each class has a different range of blob counts. The count, positions, and sizes vary.'
+  ];
+  const family = document.getElementById('family');
+  const examples = document.getElementById('examples');
+
+  // Build the grid once: diagonal cells match, all other cells conflict.
+  const tiles = names.flatMap((name, foreground) => {
+    const row = examples.insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = name;
+    row.append(heading);
+    return names.map((_, background) => {
+      const cell = row.insertCell();
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.setAttribute('aria-hidden', 'true');
+      const status = document.createElement('span');
+      status.className = foreground === background ? 'status match' : 'status';
+      status.textContent = foreground === background ? 'Match' : 'Conflict';
+      cell.append(tile, status);
+      return tile;
+    });
+  });
+
+  function render() {
+    const row = family.selectedIndex;
+    // Atlas columns are foreground * 3 + background. Rows are background families.
+    tiles.forEach((tile, col) => {
+      tile.style.backgroundPosition = `${col * 12.5}% ${row * 20}%`;
+    });
+    document.getElementById('variation').textContent = variation[family.selectedIndex];
+  }
+
+  family.addEventListener('change', render);
+  render();
+
+  // The Distill post and this iframe are served from the same origin.
+  // Fit the iframe to the grid, including when labels wrap on narrow screens.
+  const frame = window.frameElement;
+  if (frame) {
+    const fitFrame = () => {
+      frame.style.height = `${Math.ceil(document.body.getBoundingClientRect().height) + 2}px`;
+    };
+    fitFrame();
+    new ResizeObserver(fitFrame).observe(document.body);
+  }
+</script>
+</body>
+</html>
