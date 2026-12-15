@@ -9,7 +9,7 @@ tags: sft reinforcement-learning reasoning
 categories: final-project
 mermaid:
   enabled: true
-  zoomable: true
+  zoomable: false
 authors:
   - name: Yuqing Wu
     affiliations:
@@ -31,6 +31,7 @@ toc:
   - name: Future Steps
 ---
 *Github*: [github.com/ywu20/sft_rl_difficulty_sodl_project](https://github.com/ywu20/sft_rl_difficulty_sodl_project)
+
 ## Introduction
 
 Today, LLM post-training is mainly composed of two stages: SFT fine-tuning and RLVR post-training. Previous work have found that RL mostly sharpens a model, making the model more likely to produce answers it already solves instead of learning new reasoning patterns. This is demonstrated by showing how RL tend to raise pass@1 scores while decrease pass@k scores. This project looks at the effect of RL and SFT when trained with problems of difficulties. 
@@ -39,25 +40,34 @@ Today, LLM post-training is mainly composed of two stages: SFT fine-tuning and R
 
 Figure 1 shows a pipeline of what our project does. We will go into details of implementation in each section in the following sections. We used DeepScaleR dataset for our project. 
 
+<style>pre.mermaid { line-height: 1.3; }</style>
+<script>
+  /* fit the pipeline diagram's bounds to its contents once mermaid has drawn it */
+  (function fit(n) {
+    var s = document.querySelector("pre.mermaid svg");
+    if (!s || !s.querySelector(".node")) { if (n < 100) setTimeout(function () { fit(n + 1); }, 100); return; }
+    var b = s.getBBox(), m = 8;
+    s.setAttribute("viewBox", [b.x - m, b.y - m, b.width + 2 * m, b.height + 2 * m].join(" "));
+    s.style.maxWidth = b.width + 2 * m + "px";
+  })(0);
+</script>
+
+<div class="l-page" markdown="1">
+
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "20px"}, "flowchart": {"nodeSpacing": 40, "rankSpacing": 40}}}%%
-flowchart TB
-    subgraph S1 [" "]
-        direction LR
-        A["<b>Score difficulties using<br/>Qwen3-1.7B-Base</b><br/>10 tries<br/>easy 7–10 · medium 3–6<br/>hard 1–2 · never 0"]
-        B["<b>Generate SFT data</b><br/>Qwen3-8B solutions"]
-        C["<b>SFT</b><br/>easy · medium · hard<br/>same size each"]
-        A --> B --> C
-    end
-    subgraph S2 [" "]
-        direction LR
-        D["<b>Rescore difficulties using<br/>SFT checkpoints</b><br/>SFT-medium / SFT-hard<br/>10 tries"]
-        E["<b>RL (GRPO)</b><br/>medium × 1-2 / 3-4 / 5-7<br/>hard × 1-2 / 5-7"]
-        D --> E
-    end
-    S1 --> S2
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 30, "rankSpacing": 35}}}%%
+flowchart LR
+    A["<b>Score difficulties using<br/>Qwen3-1.7B-Base</b><br/>10 tries<br/>easy 7–10 · medium 3–6<br/>hard 1–2 · never 0"]
+    B["<b>Generate SFT data</b><br/>Qwen3-8B solutions"]
+    C["<b>SFT</b><br/>easy · medium · hard<br/>same size each"]
+    D["<b>Rescore difficulties using<br/>SFT checkpoints</b><br/>SFT-medium / SFT-hard<br/>10 tries"]
+    E["<b>RL (GRPO)</b><br/>medium × 1-2 / 3-4 / 5-7<br/>hard × 1-2 / 5-7"]
+    A --> B --> C --> D --> E
 ```
+
+</div>
 <div class="caption">Project pipeline. The SFT bins come from the base model's scores; the RL bins come from each SFT model's own scores.</div>
+
 ### Score with base difficulties
 We recorded the Qwen3-1.7B-Base model’s correct attempts out of 10 on 8500 problems in the DeepScaleR dataset <d-cite key="luo2025deepscaler"></d-cite>. We used temperature=0.6 and top-p=0.95 using Yue et al.’s <d-cite key="yue2025reasoning"></d-cite> evaluation settings, and a max token length of 4096.  We split the data into 1200 training problems, 100 validation problems, 200 test problems for each difficulty category, with the remaining problems left out. 
 
@@ -106,8 +116,8 @@ We first ran a pilot on SFT-medium x 1-2 with learning rate 1e-6, following Liu 
 
 ### Pass@k Evaluation
 
-<div class="l-page">
-  <iframe src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/passk_explorer.html' | relative_url }}" frameborder="0" scrolling="no" height="940px" width="100%"></iframe>
+<div class="l-screen-inset">
+  <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/passk_explorer.html' | relative_url }}" frameborder="0" scrolling="no" height="940px" width="100%"></iframe>
 </div>
 
 
@@ -118,8 +128,8 @@ We first ran a pilot on SFT-medium x 1-2 with learning rate 1e-6, following Liu 
 
 We also plotted the output distribution for all the problems, you can play around with them in the interactive plots! 
 
-<div class="l-page">
-  <iframe src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/answer_distribution.html' | relative_url }}" frameborder="0" height="820px" width="100%"></iframe>
+<div class="l-screen-inset">
+  <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/answer_distribution.html' | relative_url }}" frameborder="0" height="820px" width="100%"></iframe>
 </div>
 
 #### Output Distribution Change Case Analysis
@@ -146,9 +156,7 @@ Following Zhu et al. <d-cite key="zhu2025path"></d-cite>, we also ran spectral a
 The update masks looks at which weights are changed during training. Let $$W_0$$ be a weight matrix in the start of training, $$W_+$$ be the weight matrix by the end of training, and $$\Delta W_{ij} = W_{+, ij} - W_{0,ij}$$. 
 
 $$
-
 M[i,j] = \mathbf{1}\left( |\Delta W_{ij}| > \eta \cdot \max\left(|W_{0,ij}|,\ |W_{+,ij}|\right) \right), \qquad \eta = 10^{-3}.
-
 $$
 
 #### Principal and Low-Magnitude Masks
@@ -156,21 +164,19 @@ $$
 The **principal mask** looks at the entries in the initial weight matrix that are large in magnitudes and have large principal component. Let $$W_0^{(k)}$$ be the rank-k approximation of $$W_0$$, the principal mask keeps the top-$$\alpha$$ fraction of entries sorted by magnitudes.  
 
 $$
-
 M_{\text{princ}}^{(k)} = \text{Top}_\alpha\left(|W_0^{(k)}|\right).
-
 $$
+
 The **low-magnitude** mask looks at the entries in the matrix with low magnitudes. It keeps the bottom-$$\alpha$$ fraction of entries of $$W_0$$ with low magnitudes. 
+
 $$
-
 M_{\text{low}} = \text{Bottom}_\alpha\left(|W_0|\right).
-
 $$
 
 We use $$k = 64$$ and $$\alpha = 0.3$$. We also use $$M_{\text{princ}}^{(k)} \cap M_{\text{low}}^c$$ to look at the entries that are principal and not small.
 
-<div class="l-page">
-  <iframe src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/mask_viewer.html' | relative_url }}" frameborder="0" scrolling="no" height="980px" width="100%"></iframe>
+<div class="l-screen-inset">
+  <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/mask_viewer.html' | relative_url }}" frameborder="0" scrolling="no" height="980px" width="100%"></iframe>
 </div>
 
 We can see that SFT updates are a lot denser than RL weights update, supporting prior work []. We can also see that RL updates the. weights the same way when trained on different problem difficulties. 
@@ -189,6 +195,7 @@ The fraction of overlap is reported in the table below. Different RL training di
 | RL | 0.55–0.56 | 0.26 | 0.13 |
 
 This shows that RL tends to update weights of smaller magnitudes more so than SFT. 
+
 #### Rotation
 We also computed the principal angle to measure how much the training rotates the weights' dominant singular directions. 
 
