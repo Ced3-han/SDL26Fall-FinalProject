@@ -24,7 +24,6 @@ toc:
     subsections:
       - name: "Grokking and the cleanup phase"
       - name: "The Fourier circuit: the model solution"
-      - name: "Why might low rank matter for grokking?"
   - name: "Setup"
   - name: "Where is the delay?"
   - name: "Hypothesis: Editing the embedding ends the plateau"
@@ -216,22 +215,6 @@ Adding numbers becomes adding angles, which is the trig identity $\cos(x + y) = 
 
 </details>
 
-### Why might low rank matter for grokking?
-
-A common guess in deep learning is that what matters in a weight matrix lives in a few directions. LoRA fine-tunes large models by training only a low-rank update <d-cite key="hu2022lora"></d-cite>,
-
-$$
-W = W_0 + BA, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k),
-$$
-
-and training objectives can be optimized inside <span style="color:#1f6fb2">random subspaces</span> far smaller than the number of parameters <d-cite key="li2018intrinsic"></d-cite>, including when fine-tuning language models <d-cite key="aghajanyan2021intrinsic"></d-cite>. LASER applies the same idea after training, keeping only the top-$k$ singular directions of one matrix <d-cite key="sharma2024truth"></d-cite>. Weight decay ties this to grokking. On a product of two matrices it acts like a nuclear-norm penalty <d-cite key="srebro2004maximum"></d-cite>,
-
-$$
-\|W\|_* = \min_{W = UV^\top} \tfrac{1}{2}\big(\|U\|_F^2 + \|V\|_F^2\big),
-$$
-
-so cleanup might be a slow reduction in rank. Rank cuts shorten the <span style="color:#d6336c">plateau</span> but do not do the cleanup ([Appendix: LASER rank cuts](#laser-rank-cuts)). Restricting to a small subspace is what helps, and for the embedding, *which* subspace matters. The <span style="color:#e8711c">edit</span> that ends the <span style="color:#d6336c">plateau</span> keeps a chosen set of directions, the embedding's own Fourier frequencies. How many directions to keep was not varied systematically. Unlike LoRA, which learns both its low-rank update and its directions, the <span style="color:#e8711c">edit</span> fixes the directions in advance and projects $W_E$ onto them, with no training.
-
 </div>
 
 <div markdown="1" class="secbar" style="border-left:4px solid #9e9e9e;padding-left:14px;margin-left:-17px">
@@ -332,7 +315,7 @@ My reading at the time was that this was descriptive and did not give me a mecha
 </div>
 </details>
 
-Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). Most measures have their largest spike soon after memorization, not at the grok. And every measure whose largest spike landed at the grok in exactly 3 of 6 runs (8 measures, namely ranks and sizes of attention, the MLP and $W_U$, and the neurons' Fourier concentration) did so in the 3 runs with weight decay 3 and none with weight decay 0.3. Only the Fourier concentration of $W_E$ and $W_U$ spikes at the grok in every run at both settings. Notice that the measures that pick out the grok everywhere are both about Fourier structure at the two ends of the model, while everything else either fires right after memorization or depends on the weight decay.
+Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). Most measures have their largest spike soon after memorization, not at the grok. And every measure whose largest spike landed at the grok in exactly 3 of 6 runs (8 measures, namely ranks and sizes of attention, the MLP and $W_U$, and the neurons' Fourier concentration) did so in the 3 runs with weight decay 3 and none with weight decay 0.3. Only the Fourier concentration of $W_E$ and $W_U$ spikes at the grok in every run at both settings. You might notice that the measures that pick out the grok everywhere are both about Fourier structure at the two ends of the model, while everything else either fires right after memorization or depends on the weight decay.
 
 <details>
 <summary><b>Show the spikes animated</b> (interactive: Sweep plays training forward; Runs steps through the runs)</summary>
@@ -871,7 +854,7 @@ Neuron redundancy is in <a href="#fig-34">Figure 34</a> below. It is one of the 
 
 ## Discussion
 
-- **Timing an intervention to test a stage.** Developmental interpretability mostly detects training stages by observing them <d-cite key="hoogland2024stagewise"></d-cite>. Here the <span style="color:#e8711c">edit</span> was made at three points in the <span style="color:#d6336c">plateau</span>, and the time after it stayed at 130-610 steps wherever it was made, while the restart's time shrank (<a href="#fig-19">Figure 19</a>). My reading is that, for this mechanism, the <span style="color:#d6336c">plateau</span> is not a series of stages the model must pass through in order.
+- **Timing an intervention to test a stage.** Developmental interpretability usually finds training stages by watching them <d-cite key="hoogland2024stagewise"></d-cite>. Here I intervened instead, at three points in the <span style="color:#d6336c">plateau</span>. Wherever I edited, the model grokked within 130-610 steps, while the restart took less time the later it started (<a href="#fig-19">Figure 19</a>). My reading is that the model does not have to pass through a fixed series of stages to grok.
 - **Search, or slow growth?** One reading is that the <span style="color:#d6336c">m-g plateau</span> is a search over structures until the model lands on Fourier <d-cite key="jeong2026subspace"></d-cite>. The plateau-story curves show $W_E$'s Fourier concentration rising slowly and steadily rather than jumping between structures, so "slow growth toward Fourier" fits the curves at least as well. Telling the two apart needs an experiment.
 - **Progress measures beyond accuracy.** Clean accuracy stays near 0 for most of the <span style="color:#d6336c">plateau</span> while $W_E$'s Fourier concentration and the circuit share climb. Nanda et al.'s restricted and excluded losses "improve continuously prior to when grokking occurs" <d-cite key="nanda2023progress"></d-cite>, and Barak et al. find SGD making "continual progress that is invisible to loss and error metrics" <d-cite key="barak2022hidden"></d-cite>. A rule-specific accuracy, one that scores how well the model follows the rule rather than whether it gets each answer right, could be such a measure.
 - **What knowing the structure means.** Here it means knowing the task's symmetry group, which fixes the basis. Whether models in general converge on shared representations of a task is the Platonic representation hypothesis <d-cite key="huh2024platonic"></d-cite>; the transfer of factual recall between language models by a single rotation is one piece of evidence for it <d-cite key="cheng2026platoskey"></d-cite>.
@@ -1021,7 +1004,7 @@ In this toy setting, knowing the shape of the solution removes most of the wait 
 ## Conclusion
 I have learned something about what the <span style="color:#d6336c">m-g plateau</span> is and how to shorten it, and what it is not. It is not something a rank cut can do. The rank of $W_L$ does fall at the grok, but cutting rank does not do the cleanup, and the embedding's structure is the better handle. 
 
-Rank cuts do not do grokking's cleanup ([Appendix](#laser-rank-cuts)), and the speedup they give training is generic. A <span style="color:#1f6fb2">random subspace</span> of the same rank gives it too. My reading is that the embedding is the main bottleneck and the easiest handle on it, but not the only part involved. Freezing $W_U$ also blocks the grok in 4 of 6 runs (Table <a href="#tab-14">14</a>). The embedding's Fourier structure changes fastest right at the grok, and cutting $W_E$ down to its own strongest Fourier frequencies mid-plateau saves most of the remaining training time, with other frequencies nearly as good and a random subspace well behind (Table 6). Zeroing the key frequencies late slows grokking, but the network builds others. 
+Rank cuts do not do grokking's cleanup ([Appendix](#laser-rank-cuts)), and the speedup they give training is generic. A <span style="color:#1f6fb2">random subspace</span> of the same rank gives it too. My reading is that the embedding is the main bottleneck and the easiest handle on it, but not the only part involved. Freezing $W_U$ also blocks the grok in 4 of 6 runs (Table <a href="#tab-14">14</a>). The embedding's Fourier structure changes fastest right at the grok, and cutting $W_E$ down to its own strongest Fourier frequencies mid-plateau saves most of the remaining training time, with other frequencies nearly as good and a random subspace doing poorly (Table 6). Zeroing the key frequencies late slows grokking, but the network builds others. 
 
 So if you want to cut something to get to generalization sooner, do not cut the output matrices' rank. Cut the embedding down to its strongest few frequencies. That method needs no hindsight and transfers to new seeds, a different prime, two layers and wider models. The catch is that you need to know the right basis, and this is shown only in small modular-arithmetic transformers. You need to know what shape the answer takes, not where in the network it is computed.
 
@@ -1031,7 +1014,7 @@ So if you want to cut something to get to generalization sooner, do not cut the 
 
 ## AI-use statement
 
-I made every experimental decision, rule, prediction and pass mark, and wrote the prose, findings, and analysis. An AI assistant (Claude) wrote and ran code, set up runs, checked numbers against saved outputs, drafted rules and code that I then approved, and aided me with figure layouts. I also used AI to explore and test many different visualization techniques. A draft write-up of this experiment was reviewed by Google's Gemini, which wrote a peer-review-style report. I checked its points against the results and kept only the ones that held up. I also prompted Claude for literature reviews and deep research searches. I reviewed and approved each step. No number or figure appears without a saved script that produced it, which is included in the GitHub repository (<a href="https://github.com/rheasrepos/project-grokking-scaling">github.com/rheasrepos/project-grokking-scaling</a>). The work was also checked by an independent review pass (a separate Claude agent with no chat history and a read-only copy of the notes and code, Nov 27; every correction it found was re-checked and logged). Because I was short on time, Claude also helped me organize my files for submission, and I double-checked that they are all there.
+I made every experimental decision, rule, prediction and pass mark, and wrote the prose, findings, and analysis. An AI assistant (Claude) wrote and ran code, set up runs, checked numbers against saved outputs, drafted rules and code that I then approved, and aided me with figure layouts. I also used AI to explore and test many different visualization techniques. A draft write-up of this experiment was reviewed by Google's Gemini, which wrote a peer-review-style report. I checked its points against the results and kept only the ones that held up. I also prompted Claude for literature reviews and deep research searches to ensure breadth of knowledge and to avoid overclaiming. I reviewed and approved each step. No number or figure appears without a saved script that produced it, which is included in the GitHub repository (<a href="https://github.com/rheasrepos/project-grokking-scaling">github.com/rheasrepos/project-grokking-scaling</a>). The work was also checked by an independent review pass (a separate Claude agent with no chat history and a read-only copy of the notes and code, Nov 27; every correction it found was re-checked and logged). Claude also helped me organize my files for submission, and I double-checked that they are all there and uploaded myself. 
 
 ## Acknowledgments
 
@@ -1044,12 +1027,29 @@ Visualization ideas were inspired by Welch Labs, whose video explains the circui
 
 ### LASER rank cuts
 
+#### Why might low rank matter for grokking?
+
+A common guess in deep learning is that what matters in a weight matrix lives in a few directions. LoRA fine-tunes large models by training only a low-rank update <d-cite key="hu2022lora"></d-cite>,
+
+$$
+W = W_0 + BA, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k),
+$$
+
+and training objectives can be optimized inside <span style="color:#1f6fb2">random subspaces</span> far smaller than the number of parameters <d-cite key="li2018intrinsic"></d-cite>, including when fine-tuning language models <d-cite key="aghajanyan2021intrinsic"></d-cite>. LASER applies the same idea after training, keeping only the top-$k$ singular directions of one matrix <d-cite key="sharma2024truth"></d-cite>. Weight decay ties this to grokking. On a product of two matrices it acts like a nuclear-norm penalty <d-cite key="srebro2004maximum"></d-cite>,
+
+$$
+\|W\|_* = \min_{W = UV^\top} \tfrac{1}{2}\big(\|U\|_F^2 + \|V\|_F^2\big),
+$$
+
+so cleanup might be a slow reduction in rank. Rank cuts shorten the <span style="color:#d6336c">plateau</span> but do not do the cleanup ([Appendix: LASER rank cuts](#laser-rank-cuts)). Restricting to a small subspace is what helps, and for the embedding, *which* subspace matters. The <span style="color:#e8711c">edit</span> that ends the <span style="color:#d6336c">plateau</span> keeps a chosen set of directions, the embedding's own Fourier frequencies. How many directions to keep was not varied systematically. Unlike LoRA, which learns both its low-rank update and its directions, the <span style="color:#e8711c">edit</span> fixes the directions in advance and projects $W_E$ onto them, with no training.
+
+
 <div style="max-width:620px;margin:0 auto">
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_cut.png" class="img-fluid" %}
 </div>
 <div class="caption">This section of the experiment changes $W_U$, $W_{\text{out}}$ or $W_L$, cut to rank $k$.</div>
 
-*Related in the main text: [Why might low rank matter for grokking?](#why-might-low-rank-matter-for-grokking), [The edit and its controls](#the-edit-and-its-controls), [Removing it from the trained model](#removing-it-from-the-trained-model).*
+*Related in the main text: [The edit and its controls](#the-edit-and-its-controls), [Removing it from the trained model](#removing-it-from-the-trained-model).*
 
 This is where the project started. LASER <d-cite key="sharma2024truth"></d-cite> replaces one weight matrix with its top-$k$ singular directions after training, with no retraining:
 
