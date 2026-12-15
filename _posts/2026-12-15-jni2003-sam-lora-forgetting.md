@@ -270,9 +270,6 @@ Each point is a pair of runs, one per base, at the same learning rate and ending
     - 0.07 - 0.13 nats less with 100M tokens
   - 150M bases with 40M tokens:
     - ~0.06 - 0.10 nats less, while also learning slightly more (2 seeds)
-- **Other ranks:** each rank's advantage is about what its amount of forgetting predicts.
-  - with 10M tokens, Rank 16, 32, and 128 sit where Rank 64 and full finetuning runs with the same AdamW forgetting sit
-  - with 40M tokens, Rank 128 stays within about 0.03 nats of Rank 64 at the same AdamW forgetting
 - **Rank 8 with 40M tokens:** once it forgets a positive amount, the SAM base forgets about 0.06 nats less at the same same finetuning loss. That's small because Rank 8 stops learning more above learning rate 3e-3, so it never forgets much.
   - whether rank matters at the same amount of forgetting couldn't be tested directly: Rank 8 and Rank 128 never forget similar amounts.
 
@@ -481,23 +478,120 @@ Each point in the panel is a stable StarCoder finetuning run at 10M tokens. The 
 
 #### Forgetting as a second-order expansion, and why it can be negative
 
+Comparing forgetting is only fair at equal finetuning loss since learning less means the weights move less from the base model. By Eq. 1, forgetting grows with the size of that move. A method that learns less should forget less, regardless of pretraining method <d-cite key="biderman2024lora"></d-cite>.
 
 #### Splitting the estimate into intruder and remaining parts
+
+Watts et al.'s Eq 1 calculates curvature directly along the finetuning update. I now plan to use this method to compute the curvature along each intruder treating it as a small update for Watts et al.'s Eq 1 instead of the whole finetuning update. Its forgetting $$\approx \tfrac{1}{2} \times (\text{intruder strength})^2 \times (\text{curvature})$$ so SAM's intruders can be compared on curvature not just count.
 
 #### An update with no preferred direction inherits average curvature
 
 
 ### B. Source of leftover loss
 
+Some runs show negative forgetting (DCLM loss ends up lower than the base model's even though they were only finetuned on code). To make sure the training pipeline implementation wasn't incorrect, I ran the same finetuning recipe as Watts on DCLM instead of StarCoder.
+
+| | SAM | AdamW |
+|---|---|---|
+| Base DCLM loss | 3.693 | 3.714 |
+| After control finetuning | 3.569 | 3.641 |
+| Change | −0.124 | −0.073 |
+
+DCLM control: same finetuning recipe as StarCoder runs (full finetuning, learning rate of $$5 \times 10^{-4}$$), but trained on separate DCLM text instead of StarCoder. Loss in nats/token.
+
 ### C. 150M models
+
+The 150M base models were finetuned on StarCoder with full finetuning and LoRA Rank 64. Rank 8 didn't show a clear SAM advantage at 60M, so other experiments were prioritized. 
+
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/forgettingPanels150m.png" class="img-fluid rounded z-depth-1" caption="150M: forgetting vs finetuning loss" %}
+
+Left is full finetuning. Right is LoRA Rank 64. Each point is one run, labeled with its learning rate (repeated seeds averaged). Higher = more forgetting. Further left = lower StarCoder loss so more learned. Dotted line marks zero forgetting. 
+
+- **150M full finetuning:** from learning rate 2e-4 up, the SAM base model forgets less than the AdamW base. This gap widens with the learning rate, as at 60M.
+  - below 2e-4, both forget a negative amount and roughly equally.
+- **150M LoRA Rank 64:** the SAM base model forgets slightly less, but both models' forgetting is negative at each learning rate where both were trained. 
+  - AdamW base diverged at 3e-3 where the SAM pretrained base trained normally
 
 ### D. MusicPile
 
+At this point, all the finetuning was done on code. To see if the SAM pretraining advantage in forgetting was specific to StarCoder, I additionally finetuned on MusicPile (a music dataset where Watts et. al found a large SAM pretraining benefit with full finetuning <d-cite key="yuan2024chatmusician"></d-cite>). Like StarCoder, this used full finetuning and LoRA Rank 64 across a range of learning rates. Rank 8 was left out for the same reason as at the 150M checkpoints.
+
+MusicPile comes as a single set of documents, with no separate held out part for measuring finetuning loss. Watts et al. don't mention how they split it, so the training documents were taken from one file of the dataset and the held out documents from another to keep validation independent from training. The formatting matches Watts et al.'s code. 
+
+MusicPile mixes 19 sources, and only about a quarter of its documents are music notation. The rest is general text that is close to the pretraining data. My finetuning losses (~2.95) doesn't match Watts et al.'s (~1.6). This may be due to which held out documents, which makes the losses hard to compare to theirs. Without seeing how they assembled their MusicPile training and validation data, it's difficult to investigate this much further. 
+
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/forgettingMusicPile.png" class="img-fluid rounded z-depth-1" caption="MusicPile: forgetting vs finetuning loss" %}
+
+Left is full finetuning. Right is LoRA Rank 64. Each point is one run, labeled with its learning rate. Higher = more forgetting. Further left = lower MusicPile loss so more learned. Dotted line marks zero forgetting. LoRA panel spans only about 0.015 in loss because LoRA Rank 64 barely changes its MusicPile loss across learning rates. 
+
+- **MusicPile full finetuning:** the SAM pretrained model forgets less at each learning rate from 2e-4 - 8e-4.
+  - wherever the two base models learn about the same amount, at least one of them forgets a negative amount.
+- **MusicPile LoRA Rank 64:** both forget a negative amount and roughly equally.
+
+Negative forgetting means DCLM loss went down, which the earlier experiment traces to the checkpoints still having room to improve on DCLM. A lower forgetting number there doesn't show that learning code or music hurt the model less. The SAM and AdamW base models can only be compared fairly where both forget a positive amount. In the 150M LoRA and MusicPile runs, that's rare at 10M tokens of finetuning. Follow up experiments train on more tokens. 
+
+
 ### E. Longer finetuning
 
-### F. LoRA Ranks 4 to 128
+So far, the runs used 10M tokens following Watts et al. Watts et al. only did shorter runs, so I wanted to see if the findings held at longer training lengths. Kalajdzievski's "Scaling Laws for Forgetting When Fine-Tuning Large Language Models" <d-cite key="kalajdzievski2024scaling"></d-cite>finds that forgetting grows as a power law in the number of finetuning steps, so longer finetuning is where a SAM pretraining advantage might grow. One way to achieve this is by repeating the same tokens for 4 passes following Muennighoff et al.'s "Scaling Data-Constrained Language Models" <d-cite key="muennighoff2023scaling"></d-cite>, which found that up to about 4 passes of repeated data trains nearly as well as new data. That finding is for pretraining, though, and it didn't carry over here. The model starts memorizing some of the training documents, learning less on held out code and forgetting more. To see the full effects, I also train longer on 40M and 100M new tokens with full finetuning on the 60M base models. 
+
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/forgettingByLength.png" class="img-fluid rounded z-depth-1" caption="Forgetting by finetuning length" %}
+Left is full finetuning on 10M, 40M, and 100M new tokens. Right is 40M new tokens vs the same 10M tokens repeated 4 times. Each point is one run. Higher = more forgetting. Further left = lower StarCoder loss so more learned.
+
+- The SAM pretraining advantage doesn't grow steadily with length. Where both models forget a positive amount, the largest gap is...
+  - ~ 0.09 nats at 10M tokens
+  - ~ 0.15 nats at 40M tokens
+  - ~ 0.16 nats at 100M tokens
+- Training on more tokens at a lower learning rate reaches the same StarCoder loss while forgetting much less. This holds for both bases. At a StarCoder loss of 1.78...
+  - runs on 40M tokens forget 0.2 - 0.4 nats, and the SAM base forgets 0.14 less
+  - runs on 100M tokens forget about nothing, and the gap dissappears with it
+- The gap at 40M tokens doesn't depend on which tokens were drawn. A separate set of 40M tokens gives about the same gap.
+- On the 150M checkpoints, longer finetuning reaches positive forgetting. There, the SAM base forgets less by...
+  - ~ 0.12 - 0.15 nats with 40M tokens
+  - ~0.13 - 0.19 nats at 100M tokens
+- MusicPile with 40M new tokens still never reaches a point where both bases forget a positive amount at the same finetuning loss. 
+- Possible exception:
+  - at the same AdamW forgetting, longer runs show a slightly smaller SAM advantage
+    - tested with new runs (60M at 140M tokens, 150M at 100M tokens)
+    - all new comparisons were smaller as predicted, but only by a tiny margin
+    - longer runs also used lower learning rates, so length and learning rate can't be separated
+
+Length matters only through how much forgetting it causes. A run where the AdamW base forgets a little shows a small SAM advantage, and a run where it forgets a lot shows a large one, whether it trained on 10M, 40M or 100M tokens.
+
+
+### F. LoRA Ranks 8 to 128
+
+- **Other ranks:** each rank's advantage is about what its amount of forgetting predicts.
+  - with 10M tokens, Rank 16, 32, and 128 sit where Rank 64 and full finetuning runs with the same AdamW forgetting sit
+  - with 40M tokens, Rank 128 stays within about 0.03 nats of Rank 64 at the same AdamW forgetting
 
 ### G. Highest stable learning rates
+
+In the 10M-token sweeps, the AdamW base diverged at some learning rates where the SAM base trained normally (LoRA Rank 64 at 3e-3, on both model sizes). Work on the "edge of stability" (Cohen et al., "Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability" <d-cite key="cohen2021gradient"></d-cite>, and its follow up for adaptive optimizers like Adam <d-cite key="cohen2022adaptive"></d-cite>) ties the largest learning rate that trains stably to how sharp the loss is, and the AdamW base is much sharper. I searched for each base's highest stable learning rate. A run counts as diverged if its final StarCoder loss ends up above the base model's own, meaning finetuning it made it worse at code.
+
+| model | LoRA rank | SAM-pretrained: highest stable / first diverged rate | AdamW-pretrained: highest stable / first diverged rate | SAM / AdamW highest stable rate |
+|---|---|---|---|---|
+| 60M | 8 | 8.5e-3 / 1e-2 | 7e-3 / 8.5e-3 | 1.21× |
+| 60M | 16 | 5e-3 / none diverged | 5e-3 / none diverged | limit not found |
+| 60M | 32 | 3e-3 / none diverged | 3e-3 / none diverged | limit not found |
+| 60M | 64 | 3e-3 / 4e-3 | 2.5e-3 / 3e-3 | 1.20× |
+| 60M | 128 | 2e-3 / 3e-3 | 1.5e-3 / 2e-3 | 1.33× |
+| 150M | 64 | 3e-3 / 4e-3 | 2e-3 / 2.5e-3 | 1.50× |
+| 150M | 128 | 2e-3 / 3e-3 | 1.5e-3 / 2e-3 | 1.33× |
+
+> Generated by [`scripts/makeStabilityTable.py`](https://github.com/jni2003/lora-sam-forgetting/blob/main/scripts/makeStabilityTable.py) from the run files in [`results/`](https://github.com/jni2003/lora-sam-forgetting/tree/main/results), saved as [`results/stabilityTable.md`](https://github.com/jni2003/lora-sam-forgetting/blob/main/results/stabilityTable.md). A table rather than a figure because each entry is a pair of tested rates bracketing a limit, and two rows have no limit found; a plot would hide which rates were actually run.
+
+- The SAM base trains stably at higher LoRA learning rates at each rank tested on both model sizes:
+  - 60M bases:
+    - 1.2 times higher at Rank 8
+    - 1.2 times higher at Rank 64
+    - 1.3 times higher at Rank 128
+- 150M bases:
+    - 1.5 times higher at Rank 64
+    - 1.3 times higher at Rank 128
+- Ranks 16 and 32 only tested up to rates where neither base diverged. 
+- Just below its limit, the AdamW base learns less and forgets far more than the SAM base at the same learning rate. At 60M, Rank 64, 2.5e-3, the AdamW base forgets about 0.46 nats and the SAM base about 0.09.
+- The AdamW base's top curvature is about 16 times the SAM base's, but its stable learning rates are only 1.2-1.5 times lower. The link is qualitative. Adam's per-weight step sizes and LoRA's restricted updates both break the simple relation between sharpness and the largest stable learning rate. 
 
 
 ### H. Full intruder counts
@@ -506,14 +600,221 @@ Each point in the panel is a stable StarCoder finetuning run at 10M tokens. The 
 
 ### J. LoRA vs full finetuning
 
+At the same StarCoder loss, LoRA forgets more than full finetuning on both pretrained models. 
+- **LoRA's extra forgetting is real damage from finetuning, not a smaller share of the DCLM improvement from section 1**
+  - after correcting for that improvement, LoRA still forgets 0.08 - 0.36 nats more.
+- **Most of full finetuning's code learning is in the attention and MLP weights**
+  - The embeddings and output layer, which LoRA leaves frozen, carry only 16% - 24% of the code learning
+- **Training the output layer alongside LoRA adds learning but doesn't remove LoRA's extra forgetting:**
+
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/outputLayer.png" class="img-fluid rounded z-depth-1" caption="LoRA with a trained output layer" %}
+
+> Generated by [`scripts/plotOutputLayer.py`](https://github.com/jni2003/lora-sam-forgetting/blob/main/scripts/plotOutputLayer.py), numbers in [`results/outputLayerAnalysis.json`](https://github.com/jni2003/lora-sam-forgetting/blob/main/results/outputLayerAnalysis.json).
+
+One panel for each base. X axis is StarCoder loss. Further left = more learned. Y axis is forgetting. Each arrow joins same-rate LoRA Rank 64 runs with/without output layer trained. The line is full finetuning. 
+
+- arrows still point left, not up
+  - more learning, almost no extra forgetting
+- LoRA still forgets more than full finetuning at the same StarCoder loss
+  - extra forgetting comes from the LoRA update itself
 
 ### K. Output KL
+
+Shenfeld et al.'s "RL's Razor" predicts forgetting from how far finetuning shifts the model's predictions on the new task. This is defined as the KL divergence between the pretrained and finetuned models' next-token distributions. In my context, that distribution is from StarCoder. Intruders failed to predict forgetting across methods, so I tested KL on all stable 10M token runs.
+
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/outputKl.png" class="img-fluid rounded z-depth-1" caption="Forgetting vs output KL" %}
+
+> Generated by [`scripts/plotOutputKl.py`](https://github.com/jni2003/lora-sam-forgetting/blob/main/scripts/plotOutputKl.py) from [`results/outputKlAnalysis.json`](https://github.com/jni2003/lora-sam-forgetting/blob/main/results/outputKlAnalysis.json).
+
+Each point is a run (repeated seeds averaged). X axis is output KL on StarCoder. Y axis is forgetting. Crosses are pretrained models trained further on DCLM instead of on code. Gray band is their KL range. Its upper end comes from the 2 DCLM only runs at a higher learning rate (5e-4) which keeps learning DCLM. 
+
+- **KL couldn't be tested cleanly on these checkpoints**
+  - KL measures how much predictions changed, not why
+  - training on DCLM along, with no code, changes StarCoder predictions about as much as each LoRA run and low learning rate full finetuning do (DCLM improvement from first experiment)
+    - a run's KL may come from the DCLM improvement rather than from learning code
+- **Exploratory: KL doesn't predict forgetting across methods either for these checkpoints**
+  - at the same KL, LoRA forgets up to 0.33 nats more than full finetuning
+- **On base models trained further on DCLM until its loss stopped falling, KL still doesn't predict forgetting across methods**
+
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/outputKlRepaired.png" class="img-fluid rounded z-depth-1" caption="Forgetting vs output KL, repaired models" %}
+
+> Generated by [`scripts/plotOutputKl.py`](https://github.com/jni2003/lora-sam-forgetting/blob/main/scripts/plotOutputKl.py) from [`results/repaired/outputKlAnalysis40m.json`](https://github.com/jni2003/lora-sam-forgetting/blob/main/results/repaired/outputKlAnalysis40m.json).
+
+Same axes as above. Repaired models have no leftover DCLM loss, so there ar no DCLM only runs.
+
+- each method sits in its own KL band
+- for LoRA Ranks 4 - 16, forgetting keeps rising within a band while KL barely moves.
+- LoRA Rank 64 at 2e-3 has a lower KL than full finetuning at 5e-5 but forgets 3 to 4 times more
+- at the same StarCoder loss, the SAM base's KL is as large as the AdamW base's or larger, but it forgets less
 
 
 ### L. Loss surface
 
+{% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/lossLandscape.png" class="img-fluid rounded z-depth-1" caption="Loss landscape around each pretrained model" %}
+
+> Generated by [`scripts/plotLossLandscape.py`](https://github.com/jni2003/lora-sam-forgetting/blob/main/scripts/plotLossLandscape.py) from [`results/lossLandscape.json`](https://github.com/jni2003/lora-sam-forgetting/blob/main/results/lossLandscape.json).
+
+Each row is a LoRA run on the 60M models at 10M tokens. Rank 8 at 5e-3 (the most intruders of any setting) and Rank 64 at 2e-3 (only Rank 64 rate where both models forget a positive amount and train stably). Left panel is loss along run's intruders (solid) and a random direction of the same size (dashed). Right panel is loss along the whole finetuning update. The dot is the finetuned model. 
+
+- **Along the whole update, the SAM pretrained model's loss climbs more slowly**
+  - both models first dip by about the same amount (DCLM improvement from the first experiment)
+  - the SAM base's update goes further and still ends lower
+- **Along the intruders, the loss rises more slowly on the SAM base at both ranks**
+
+2D version in the plane of the intruders and a random direction:
+> Generated by [`scripts/plotLossSurface.py`](https://github.com/jni2003/lora-sam-forgetting/blob/main/scripts/plotLossSurface.py) from [`results/lossSurface/`](https://github.com/jni2003/lora-sam-forgetting/tree/main/results/lossSurface).
+
+Same runs. X axis moves along the intruders. Y axis along a random direction. Darker = higher loss. Dot is the finetuned model's intruder part. 
 
 ### M. Pipeline
 
+```mermaid
+flowchart TD
+    subgraph prep["Setup (CPU)"]
+        ckpt["Watts et al. OLMo checkpoints<br/>60M and 150M, SAM and AdamW"] --> convert["Convert to Hugging Face Llama<br/>checked against original OLMo loss"]
+        dclm["DCLM held-out set<br/>20M tokens from 100 random files"]
+        code["StarCoder Python<br/>10M, 40M, 100M train tokens<br/>1M held-out tokens"]
+        music["MusicPile<br/>train and held-out from separate files"]
+    end
+
+    convert --> bases["Base models"]
+    bases --> repair["Repaired base models<br/>further DCLM training"]
+
+    subgraph ft["Finetuning (GPU)"]
+        full["Full finetuning"]
+        lora["LoRA, Ranks 4 to 128"]
+    end
+
+    bases --> ft
+    repair --> ft
+    code --> ft
+    music --> ft
+    ft --> tuned["Finetuned models<br/>learning rate sweeps, repeated seeds"]
+
+    subgraph measure["Measurements"]
+        forget["Forgetting<br/>change in DCLM loss"]
+        learn["Finetuning loss<br/>held-out StarCoder or MusicPile"]
+        intr["Intruder counts<br/>top 10 singular vectors vs base"]
+        curv["Curvature via Hessian-vector products<br/>intruders, random directions, whole update"]
+        remove["Intruder removal"]
+        kl["Output KL on StarCoder"]
+        land["Loss landscape slices"]
+    end
+
+    tuned --> measure
+    dclm --> forget
+    measure --> json["Small result files<br/>JSON in results/"]
+    json --> figs["Figures and tables<br/>rebuilt locally by scripts/"]
+```
 
 ## AI Usage
+
+I decided to heavily use AI since I was new to running such experiments. I used AI to build the pipeline, generate the lines for runs I specified, analyze and plot results, and lookup relevant research along the way.
+
+AI Generated Files:
+# AI-generated files
+
+- `.github/workflows/tests.yml`
+- `.gitignore`
+- `pytest.ini`
+- `requirements.txt`
+- `scripts/analyzeCurvature.py`
+- `scripts/analyzeOutputKl.py`
+- `scripts/countIntruders.py`
+- `scripts/curvatureAlongIntruders.py`
+- `scripts/curvatureAlongUpdate.py`
+- `scripts/evaluate.py`
+- `scripts/fingerprintSamVsAdamw.py`
+- `scripts/inspect_checkpoint.py`
+- `scripts/localizeRepair.py`
+- `scripts/lossLandscape.py`
+- `scripts/lossSurface.py`
+- `scripts/makeEstimateVsMeasuredTable.py`
+- `scripts/makeFindingsTable.py`
+- `scripts/makeFingerprintTable.py`
+- `scripts/makeIntruderCountTable.py`
+- `scripts/makeIntruderRemovalTable.py`
+- `scripts/makeMusicPile.py`
+- `scripts/makeSeedTable.py`
+- `scripts/makeStabilityTable.py`
+- `scripts/make_dclm_heldout.py`
+- `scripts/make_starcoder.py`
+- `scripts/matchedLoss.py`
+- `scripts/matchedLossByRank.py`
+- `scripts/matchedLossMusicPile.py`
+- `scripts/measureFlatness.py`
+- `scripts/offsetVsForgetting.py`
+- `scripts/outputKl.py`
+- `scripts/plotCurvature.py`
+- `scripts/plotForgettingByLength.py`
+- `scripts/plotForgettingMusicPile.py`
+- `scripts/plotGapVsForgetting.py`
+- `scripts/plotIntruders.py`
+- `scripts/plotLossLandscape.py`
+- `scripts/plotLossSurface.py`
+- `scripts/plotOffsetLocation.py`
+- `scripts/plotOutputKl.py`
+- `scripts/plotOutputLayer.py`
+- `scripts/plotQuadraticCheck.py`
+- `scripts/plot_forgetting.py`
+- `scripts/position_loss.py`
+- `scripts/repairBase.py`
+- `scripts/repeatTrainData.py`
+- `scripts/shrinkIntruders.py`
+- `scripts/slurm/annealingControl.sbatch`
+- `scripts/slurm/curvature.sbatch`
+- `scripts/slurm/eval_base.sbatch`
+- `scripts/slurm/finetune.sbatch`
+- `scripts/slurm/finetuneLong.sbatch`
+- `scripts/slurm/finetuneMany.sbatch`
+- `scripts/slurm/finetuneMusicPile.sbatch`
+- `scripts/slurm/flatness.sbatch`
+- `scripts/slurm/outputKl.sbatch`
+- `scripts/slurm/prepare.sbatch`
+- `scripts/slurm/prepareMusicPile.sbatch`
+- `scripts/slurm/repairBases.sbatch`
+- `scripts/slurm/run_in_env.sh`
+- `scripts/train.py`
+- `scripts/weightDecaySigns.py`
+- `src/convert.py`
+- `src/curvature.py`
+- `src/data.py`
+- `src/evaluate.py`
+- `src/exportOlmo.py`
+- `src/flatness.py`
+- `src/frontier.py`
+- `src/intruders.py`
+- `src/lossDirections.py`
+- `src/musicPileRuns.py`
+- `src/offsetFingerprint.py`
+- `src/outputKl.py`
+- `src/outputKlAnalysis.py`
+- `src/pairedFingerprint.py`
+- `src/sam.py`
+- `src/train.py`
+- `src/weightSigns.py`
+- `tests/test_convert.py`
+- `tests/test_curvature.py`
+- `tests/test_data.py`
+- `tests/test_evaluate.py`
+- `tests/test_exportOlmo.py`
+- `tests/test_flatness.py`
+- `tests/test_frontier.py`
+- `tests/test_intruders.py`
+- `tests/test_makeFindingsTable.py`
+- `tests/test_makeMusicPile.py`
+- `tests/test_matchedLossByRank.py`
+- `tests/test_modelSizeSwitch.py`
+- `tests/test_musicPileRuns.py`
+- `tests/test_offsetFingerprint.py`
+- `tests/test_outputKl.py`
+- `tests/test_outputKlAnalysis.py`
+- `tests/test_pairedFingerprint.py`
+- `tests/test_plotForgettingByLength.py`
+- `tests/test_plotGapVsForgetting.py`
+- `tests/test_readmeTables.py`
+- `tests/test_repairBase.py`
+- `tests/test_sam.py`
+- `tests/test_train.py`
+- `tests/test_weightSigns.py`
+- `writeup/finalReport/assets/bibliography/2026-12-15-jni2003-sam-lora-forgetting.bib`
