@@ -76,14 +76,25 @@ We recorded the Qwen3-1.7B-Base model’s correct attempts out of 10 on 8500 pro
 Because DeepScaleR’s solutions are incomplete (only 7391 entries with non-empty solutions), we decided to use Qwen3-8B to generate solutions for the problems in the training and validation set we use to train SFT. We turned Qwen3-8B’s thinking mode off so that it won’t generate solutions that are too long. We use the same max token length of 4096 and Qwen3-8B’s recommended parameter settings for thinking mode off (temperature=0.7, top-p 0.8, top-k=20, minP=0). We keep sampling rollouts from Qwen3-8B until one rollout gets the correct answer, with a maximum of 8 attempts. We filter out all solutions that are either truncated or have a `<think>` token. We then equalized the training and validation set by sampling 954 training problems and 84 validation problems from the easy and medium problems to be used for our SFT checkpoints.
 
 ### SFT
-We trained the SFT-easy, SFT-medium and SFT-hard checkpoints with hyperparameters similar to the settings used in Muennighoff et al. <d-cite key="muennighoff2025s1"></d-cite>, detailed in table ?.  We used 3 epochs because we have a small model. The validation loss seems to suggest overfitting on step 180 so chose step 120 as our SFT's starting checkpoint.
+We trained the SFT-easy, SFT-medium and SFT-hard checkpoints with hyperparameters similar to the settings used in Muennighoff et al. <d-cite key="muennighoff2025s1"></d-cite>, detailed in the table below.  We used 3 epochs because we have a small model. The validation loss seems to suggest overfitting on step 180 so chose step 120 as our SFT's starting checkpoint.
 {% include figure.liquid path="assets/img/2026-12-15-tw3196-difficulty-sft-rl/sft_train_loss.png" class="img-fluid rounded z-depth-1" %}
 <div class="caption">SFT training loss.</div>
 
 {% include figure.liquid path="assets/img/2026-12-15-tw3196-difficulty-sft-rl/sft_val_loss.png" class="img-fluid rounded z-depth-1" %}
 <div class="caption">SFT validation loss by difficulty group.</div>
 
-Table of hyperparams. 
+| Setting | Value |
+|---|---|
+| Model | Qwen3-1.7B-Base, full fine-tuning |
+| Training data | 954 problems per run, one Qwen3-8B solution each |
+| Learning rate | 1e-5, cosine schedule, 5% warmup |
+| Weight decay | 1e-4 |
+| Batch size | 16 (2 per GPU × 8 gradient accumulation) |
+| Epochs | 3 (60 steps per epoch, 180 steps); checkpoint at step 120 used |
+| Max length | 5,120 tokens (prompt + answer) |
+| Loss | on the answer only; answers end with Qwen's end-of-text token |
+| Precision | float32 weights, bf16 compute |
+| Validation | loss on the easy, medium and hard validation sets every 30 steps |
 
 ### Rescore difficulties with SFT checkpoints 
 We rescored difficulties on 14000 new problems with the SFT-medium and SFT-hard checkpoints for training RL, with temperature=1.0 and top_p=1.0 to keep it consistent with the RL training settings, and a max token cap of 4096. We did not perform RL based on SFT-easy checkpoint because we did not have enough compute budget and SFT-easy checkpoint is performing worse because it's mainly trained on problems the model can already solve with high probability. For each SFT checkpoint's score, we split it into three RL bins based on correct attempts out of 10 (1-2, 3-4, 5-7). We extended the top bin to 5-7 because we wanted to select 1000 problems from each bin and 5-6 don't have enough problems. We also curated a held out validation set of 500 problems, which takes 50 problems from each score of 1 to 10. 
@@ -92,7 +103,7 @@ We rescored difficulties on 14000 new problems with the SFT-medium and SFT-hard 
 
 We started from the SFT-medium and SFT-hard checkpoints and trained 5 checkpoints on different RL difficulty bins: SFT-medium × 1-2, 3-4, 5-7 and SFT-hard × 1-2, 5-7. We did not get to run SFT-hard x 3-4 due to compute constraints. At each step, we sample 64 problems and 8 rollouts for each problem, with a max token length of 4096. We also experimented with a longer token length of 8192 because some of the SFT checkpoints almost doubled response length from the base model. However, we did not have compute to run the full training and from the steps we ran, the truncation rate for training and validation seems to be close to the max token length of 4096. We ran our checkpoints on the validation set every 20 steps by generating 8 rollouts for each problem in the validation set. 
 
-We first ran a pilot on SFT-medium x 1-2 with learning rate 1e-6, following Liu et al.’s <d-cite key="liu2025r1zero"></d-cite> training setup. After 60 steps of training, the validation pass@1 was barely moving, so we increased the learning rate to 3e-6. We trained for 150 steps for every RL checkpoint. The full hyperparameters are in Table ?.
+We first ran a pilot on SFT-medium x 1-2 with learning rate 1e-6, following Liu et al.’s <d-cite key="liu2025r1zero"></d-cite> training setup. After 60 steps of training, the validation pass@1 was barely moving, so we increased the learning rate to 3e-6. We trained for 150 steps for every RL checkpoint. The full hyperparameters are in the table below.
 
 | Setting                                  | Value                                                                  |
 | ---------------------------------------- | ---------------------------------------------------------------------- |
