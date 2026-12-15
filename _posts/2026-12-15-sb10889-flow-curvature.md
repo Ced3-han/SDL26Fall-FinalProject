@@ -49,9 +49,9 @@ Diffusion transformers (DiTs) <d-cite key="peebles2022dit"></d-cite> are a state
 
 In the flow-matching setting, we can view generation as a trajectory mapping an initial Gaussian distribution to a target distribution. This formulation allows us to ask whether semantic latent spaces produce simpler transport trajectories. Inspired by the literature on learning straight flows <d-cite key="liu2022rectifiedflow,tong2023otcfm"></d-cite>, we investigate the following question: **Do semantically rich latents enable diffusion transformers to learn lower-curvature path trajectories?**
 
-To answer this question in this study, we investigate whether the representations suggested by RAE produce lower curvature transport trajectories learned by the diffusion process. Motivated by the observation that objective functions used to train score field neural networks average over crossing or conflicting conditional paths, we hypothesize that this averaging induces path curvature, with the downstream implication of requiring more function evaluations (NFEs) during inference-time sampling to integrate the trajectory accurately. 
+This question connects two ideas: semantic representations may make images easier to model, while straighter transport paths may be easier to integrate numerically. We ask whether those benefits appear together in a small DiT setting. We hypothesize that averaging conflicting conditional paths can contribute to curved learned trajectories, and if so, the resulting geometry might affect sampling efficiency. 
 
-Further implications of studying trajectory geometry are that the geometry of the coordinate space and its grid resolution may provide a view into both training dynamics (how smoothly the network learns) and sampling efficiency (how easily the resulting ODE integrates at low NFE). By evaluating normalized trajectory curvature across grid resolutions alongside generation quality, we examine how a rich latent space compares to baseline pixels and to traditional variational autoencoder latents.
+We distinguish three related questions. Training dynamics concern how the training objective and sample quality change with optimizer updates. Sampling efficiency concerns how accurately a trained model generates samples with a limited number of function evaluations. Measurement-grid resolution concerns how finely we evaluate a trajectory when estimating its geometry. In this study, we compare checkpoints and finite-grid geometry alongside sample quality to lay groundwork for understanding these interactions. We leave it to future work to directly test whether curvature causes faster training or more efficient sampling or vice versa.
 
 We first review flow matching, diffusion, and the curvature metrics used in this study. We then review the core RAE framework and related representation approaches. Lastly, we discuss our results on sample quality, trajectory geometry, and grid sensitivity, and connect these implications to the broader question of how latent spaces change model training.
 
@@ -106,7 +106,7 @@ The core RAE work uses pretrained representation encoders and trained decoders, 
 
 Our contribution is an exploratory comparison of trajectory geometry and sample quality across DINOv2, SigLIP2, SD-VAE, and pixels, including measurements in both native and decoded coordinates. Specifically, we compare quality at fixed optimizer updates and examine whether trajectory bending varies with representation. 
 
-## Method
+## Methods
 
 We train diffusion transformers using four different representation spaces: frozen DINOv2 representations, SigLIP2 representations, SD-VAE latents, and ambient pixels using a width-64, depth-2 DiT backbone. Semantic latents had shape 768x16x16 and SD-VAE latents had shape 4x32x32. All pretrained encoders and decoders were frozen during training. 
 
@@ -265,7 +265,7 @@ We also examine how trajectory measurement changes with increasing measurement-g
 
 ## Limitations
 
-This study has limitations and is therefore preliminary: it uses a small experimental grid, holding model size constant and using few seeds for evaluation. While representations are frozen during training, differences in parameter size and patch bottlenecks are unaccounted for. SD-VAE has roughly 168,000 parameters, while DINOv2, SigLIP2, and pixels have approximately 265,000 parameters. The comparison therefore does not isolate effects from the encoder and decoder process. While the results in this study show a consistent ordering of sample quality, they do not establish general superiority or a causal relationship between representation choice, training dynamics, and trajectory curvature.
+This study has limitations and is therefore preliminary: it uses a small experimental grid, holds DiT backbone width and depth constant and uses few seeds for evaluation. While representations are frozen during training, differences in parameter size and patch bottlenecks are unaccounted for and should be considered in future work. SD-VAE has roughly 168,000 trainable parameters, while DINOv2, SigLIP2, and pixels have approximately 265,000 parameters. The comparison therefore does not isolate effects from the encoder and decoder process. While the results in this study show a consistent ordering of sample quality, they do not establish general superiority or a causal relationship between representation choice, training dynamics, and trajectory curvature.
 
 ## Conclusion
 
