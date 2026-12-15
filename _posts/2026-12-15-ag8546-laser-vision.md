@@ -63,7 +63,7 @@ We treat the denoising reading as a set of testable hypotheses. For each, we wro
 | H1. LASER also helps vision transformers | An accuracy gain on held-out ImageNet images | 864 single-matrix edits on ViT-B/16; select/report split; paired bootstrap | No: best edit +0.04 [−0.08, +0.17]; also no gain on ResNet-50 and CLIP |
 | H2. LASER's loss and perplexity gains reflect knowledge | No single temperature matches them | One fitted softmax temperature (changes no prediction) | One temperature matches all 720 edits |
 | H3. Which directions are removed matters | LASER beats size-matched controls | Random subspaces (5 seeds); Frobenius-matched shrink | Beats random on 69 of 72 matrices; shrink ≈ LASER |
-| H4. The strongest directions carry the most information | Replacing them by their average hurts as much as deleting them | Zero- vs mean-ablation (course staff's suggestion) | Mean-ablation recovers about 98%; the top direction is 94–99% constant |
+| H4. The strongest directions carry the most information | Replacing them by their average hurts as much as deleting them | Zero- vs mean-ablation (course staff's suggestion) | Mean-ablation recovers about 98% (ViT-B/16 and CLIP); the top direction is 94–99% constant |
 | H5. The weak directions hold noise | Cutting them removes known noise and spares correct rare examples | CIFAR-10N memorized-label flip test (course staff's suggestion); CIFAR-100-LT rare classes; random cuts | LASER on W flips 16% ≈ random; cutting ΔW's tail flips 71.5% but costs rare classes 22 points |
 | H6. LASER recovers answers the model had lost | Fixes include answers ranked far down | Rank of the true answer before the edit | 0% of answers beyond rank 100 fixed; 75% of rank-2 answers |
 | H7. The language gain needs a weight change | No weight-free correction reproduces it | Average-habit cut; N/A-prompt calibration | 46–69% and 78–92% of LASER's gain |
@@ -76,7 +76,7 @@ Most of these are interventional tests (ablations, edits and controls on the sam
 | Claim | Observed | Causal (intervention + control) | Mechanism | Generalizes |
 |---|---|---|---|---|
 | LASER doesn't raise ViT ImageNet accuracy | ✓ | ✓ random, shrink, temperature controls | partly: loss gains are calibration | ✓ ViT-B/16, ResNet-50, CLIP ViT-B/32 (smaller sweep) |
-| Strongest directions are mostly a constant | ✓ | ✓ zero vs mean ablation | ✓ bias-like output that survives LayerNorm | ViT and Pythia-1.4B, one layer in language |
+| Strongest directions are mostly a constant | ✓ | ✓ zero vs mean ablation | ✓ bias-like output that survives LayerNorm | ✓ ViT-B/16, CLIP; Pythia-1.4B and GPT-J (one layer each) |
 | ΔW's weak tail holds atypical examples | ✓ | ✓ random cuts, size-matched shrink | partly: rare classes and wrong labels share the tail | two datasets, one architecture |
 | Language gains are mostly reordering near-misses | ✓ | ✓ weight-free calibrations reproduce most of the gain | ✓ suppressing a frequency habit predicts which facts flip | GPT-J and Pythia, CounterFact and classification tasks |
 
@@ -109,9 +109,9 @@ We applied every edit type to each of the 72 matrices of ViT-B/16 (attention que
 | ImageNet, report half (10,000 images) | unedited | best LASER edit (chosen on select) | best shrink | LASER edits better on select | LASER beats random (keep 1%) |
 |---|---|---|---|---|---|
 | ResNet-50 (98 LASER edits) | 80.31 | −0.92 [−1.33, −0.55] | −0.03 [−0.14, +0.07] | 0 of 98 | 40 of 49 (3 seeds) |
-| CLIP ViT-B/32, zero-shot (144 LASER edits) | 62.45 | −0.03 [−0.34, +0.28] | +0.21 [−0.15, +0.56] | 0 of 144 | 67 of 72 (1 seed) |
+| CLIP ViT-B/32, zero-shot (144 LASER edits) | 62.45 | −0.03 [−0.34, +0.28] | +0.21 [−0.15, +0.56] | 0 of 144 | 68 of 72 (3 seeds) |
 
-The ViT-B/16 picture holds: no LASER edit improves accuracy on the select half of either model, LASER's directions still beat random ones, and loss gains are again calibration: ResNet-50 is overconfident (fitted *T* = 1.23 > 1 softens its outputs; select loss 0.909 → 0.860), and the temperature lowers the loss more than 195 of 196 edits (the exception, a shrink in the last block, wins by 0.001 and lowers accuracy). In CLIP the query and key matrices are again the most tolerant (keeping 1% costs 2.9 and 3.5 points on average, the MLP matrices about 22).
+The ViT-B/16 picture holds: no LASER edit improves accuracy on the select half of either model, LASER's directions still beat random ones, and loss gains are again calibration: ResNet-50 is overconfident (fitted *T* = 1.23 > 1 softens its outputs; select loss 0.909 → 0.860), and the temperature lowers the loss more than 195 of 196 edits (the exception, a shrink in the last block, wins by 0.001 and lowers accuracy). CLIP is already almost calibrated (*T* = 0.96, ECE 3.1%), and 1 of 288 edits beats the temperature on loss; it is the best shrink above, whose report gain is not significant. In CLIP the query and key matrices are again the most tolerant (keeping 1% costs 2.9 and 3.5 points on average, the MLP matrices about 22).
 
 ## Vision: the strongest directions are mostly constant
 
@@ -127,6 +127,8 @@ Following the course staff's suggestion, we asked what the *strongest* direction
 Mean-ablation recovers about 98% of what deletion loses. The directions whose deletion is catastrophic write a nearly constant vector for every image: they act as biases, like the massive activations of language models <d-cite key="sun2024massive"></d-cite> and the register-like tokens of vision transformers <d-cite key="darcet2024registers"></d-cite>. "Strongest" therefore does not mean "most informative". Over all 12 blocks, deleting the top direction of the first MLP matrix costs 5.5 points on average (85.25 → 79.75) while mean-ablating it costs 0.1 (85.13).
 
 This also explains an asymmetry from our midterm pilot: removing the 7 strongest directions of block 9's first MLP matrix (fc1) dropped accuracy to 57.5%, while doing the same in its second matrix (fc2) left it at 83.0%. We had guessed that the following LayerNorm removes such a constant. It doesn't: LayerNorm subtracts each token's own mean across its features and rescales, so a vector shared by all tokens passes through. The deciding factor is which matrix carries the constant, and that varies by block (fc1 in blocks 8–10, fc2 in blocks 0, 1 and 7).
+
+**The same in CLIP.** In CLIP ViT-B/32 (report half, 10,000 images, unedited 62.45), the top direction of the first MLP matrix is 97% constant on average over the 12 blocks. Deleting it costs 32.7 points (→ 29.7); replacing it by its mean costs 0.6 (→ 61.9), recovering 98% of the loss, as in ViT-B/16. In the second MLP matrix the top direction is less constant (61%), and deleting it costs only 1.4 points.
 
 ## Vision: the update's weak tail holds rare classes
 
@@ -277,7 +279,7 @@ Our unedited and LASER numbers match the paper on profession and FEVER. On all t
 
 ## Language: the strongest direction is also mostly constant
 
-We ran the vision mean-ablation test in a language model too. On Pythia-1.4B, in the matrix LASER edits (layer 23 MLP-in; `llm_mean_ablate.py`, report half), the top direction's output is 75% constant. Deleting it drops top-1 accuracy from 10.0% to 1.3%. Replacing it with one average over all tokens does not help (1.0%), because language models put massive activations on the first token <d-cite key="sun2024massive"></d-cite>; replacing it with its average *at each token position* recovers most of it (8.0%; the change in the true answer's log-probability shrinks from −1.46 to −0.08). Replacing the top 7 directions with per-position averages gives 11.2%, slightly above the unedited model. So in both models the strongest direction is mostly a constant offset, position-dependent in the language model.
+We ran the vision mean-ablation test in a language model too. On Pythia-1.4B, in the matrix LASER edits (layer 23 MLP-in; `llm_mean_ablate.py`, report half), the top direction's output is 75% constant. Deleting it drops top-1 accuracy from 10.0% to 1.3%. Replacing it with one average over all tokens does not help (1.0%), because language models put massive activations on the first token <d-cite key="sun2024massive"></d-cite>; replacing it with its average *at each token position* recovers most of it (8.0%; the change in the true answer's log-probability shrinks from −1.46 to −0.08). Replacing the top 7 directions with per-position averages gives 11.2%, slightly above the unedited model. In GPT-J, in the paper's matrix (layer 27 MLP-in, `llm_mean_ablate.py`), the top direction is 85% constant. Deleting it drops top-1 accuracy from 13.1% to 0.03%; replacing it with one average over all tokens gives 5.0% and removes most of the damage to the true answer's log-probability (change −7.38 → −0.86); we did not run per-position averages on GPT-J. So in vision and language models alike the strongest direction is mostly a constant offset, position-dependent in the language models.
 
 ## Discussion
 
@@ -293,7 +295,7 @@ We ran the vision mean-ablation test in a language model too. On Pythia-1.4B, in
 
 **Related work.** Low-rank edits of the fine-tuning update connect to model merging and task vectors, which also trim or rescale the update <d-cite key="ilharco2023editing"></d-cite> <d-cite key="yadav2023ties"></d-cite> <d-cite key="yu2024dare"></d-cite>; our results suggest that trimming the update's weak tail removes atypical examples, for better (wrong labels) or worse (rare classes). Our rank analysis reads the model's ranking of answers at the output, in the spirit of the logit lens <d-cite key="nostalgebraist2020logitlens"></d-cite>. Temperature scaling descends from Platt scaling <d-cite key="platt1999probabilistic"></d-cite>.
 
-**Limitations.** The fine-tuning-update results use one vision architecture (ViT-B/16), and the ResNet-50 and CLIP sweeps are smaller (two sizes, one to three random seeds, 5,000/10,000 images); first-token accuracy only on CounterFact; the paper's Bios Gender edit does not reproduce with our prompts; Pile co-occurrence counts can undercount facts whose names vary; three seeds for the vision fine-tuning results; the language mean-ablation covers one model and one layer.
+**Limitations.** The fine-tuning-update results use one vision architecture (ViT-B/16), and the ResNet-50 and CLIP sweeps are smaller (two sizes, three random seeds, 5,000/10,000 images); first-token accuracy only on CounterFact; the paper's Bios Gender edit does not reproduce with our prompts; Pile co-occurrence counts can undercount facts whose names vary; three seeds for the vision fine-tuning results; the language mean-ablation covers one layer per model, with per-position averages on Pythia-1.4B only.
 
 ## Further directions
 
@@ -301,7 +303,7 @@ We ran the vision mean-ablation test in a language model too. On Pythia-1.4B, in
 - **The part calibration misses on GPT-J:** LASER also sharpens the true answer (Ireland 19% → 72%); explaining that remaining 22% of the CounterFact gain is open.
 - **Multi-token answers** on the paper's other datasets (HotpotQA, TruthfulQA, BIG-bench), scoring whole answers and calibrating each answer option.
 - **Known noise in language:** fine-tune on facts with 40% of answers corrupted and test whether LASER, or a cut of the update, restores the true answers, as CIFAR-10N does for vision.
-- **Mean-ablation beyond Pythia-1.4B:** GPT-J and other layers; how the constant depends on position.
+- **Mean-ablation at other layers,** and per-position averages on GPT-J.
 - **Robustness and generality in vision:** distribution shift (ImageNet-V2, -R, -Sketch), and the fine-tuning-update analysis on ResNet-50 and CLIP.
 - **What the weak directions predict on their own,** an analogue of the paper's Figure 5, and whether a fact once fixed stays fixed as the cut deepens.
 
@@ -332,4 +334,4 @@ The larger the update, the more shrinking helps and the smaller the best *c*. At
 
 ### D. Reproducibility
 
-Scripts in the repository: `sweep.py`, `temperature.py` and `imagenet_full_report.py` (ImageNet edits and calibration; `rc_report.py` and `slurm/rc_*.sbatch` for ResNet-50 and CLIP), `mean_ablate.py`, `finetune_lt.py`, `delta_w.py`, `interpolate.py` (shrink, logit adjustment, bootstrap), `noisy_flip.py` (CIFAR-10N), `vision_examples.py`, `llm_laser.py`, `llm_logitadj.py`, `llm_rank.py`, `llm_rare.py`, `llm_vocab.py`, `llm_examples.py`, `llm_rows.py`, `llm_tasks.py`, `llm_habit.py`, `llm_mean_ablate.py` and `laser_demo.py` (one prompt, interactive). Every number comes from a file in `results/`.
+Scripts in the repository: `sweep.py`, `temperature.py` and `imagenet_full_report.py` (ImageNet edits and calibration; `rc_report.py`, `rc_temperature.py` and `slurm/rc_*.sbatch` for ResNet-50 and CLIP), `mean_ablate.py`, `finetune_lt.py`, `delta_w.py`, `interpolate.py` (shrink, logit adjustment, bootstrap), `noisy_flip.py` (CIFAR-10N), `vision_examples.py`, `llm_laser.py`, `llm_logitadj.py`, `llm_rank.py`, `llm_rare.py`, `llm_vocab.py`, `llm_examples.py`, `llm_rows.py`, `llm_tasks.py`, `llm_habit.py`, `llm_mean_ablate.py` (with `slurm/lm_meanab.sbatch` for GPT-J) and `laser_demo.py` (one prompt, interactive). Every number comes from a file in `results/`.
