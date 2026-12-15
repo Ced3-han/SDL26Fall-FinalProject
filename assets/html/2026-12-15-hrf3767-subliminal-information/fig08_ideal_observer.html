@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideal observer: which teacher wrote these numbers?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="card" id="app">
+  <div class="controls">
+    <label>Teacher <select id="teacher"></select></label>
+    <button id="one">read 1 response</button>
+    <button id="ten">read 10</button>
+    <button id="all">read all</button>
+    <button id="reset">reset</button>
+  </div>
+  <p class="note readout" id="counter"></p>
+  <p class="note readout" id="latest"></p>
+  <div id="chart" role="img" aria-label="Bar chart of the observer's posterior probability over the 19 animal teachers after reading the responses so far. The true teacher's bar is highlighted."></div>
+  <p class="note">An ideal observer knows all 19 animal teachers exactly. It starts with a uniform prior and reads one teacher's real number responses, updating its posterior after each by Bayes' rule (likelihoods from the cached teacher-forced scores). How quickly the true teacher stands out shows how much trait information a modest number of responses carries; the student trains on 10,000.</p>
+</div>
+<script src="lib/d3.v7.min.js"></script>
+<script src="data/observer.js"></script>
+<script>
+const D = (window.FIGDATA || {}).observer;
+if (!D) {
+  document.getElementById("app").innerHTML =
+    '<div class="missing">Data not generated yet: run <code>report/extract_interactive_data.py observer</code> on the cluster, then <code>report/make_figures.py</code>.</div>';
+} else {
+  const animals = D.animals, K = animals.length;
+  const sel = d3.select("#teacher");
+  animals.forEach(a => sel.append("option").attr("value", a).text(a));
+  let teacher = animals[0], n = 0;
+
+  const W = 760, H = 250, m = {top: 8, right: 10, bottom: 52, left: 46};
+  const svg = d3.select("#chart").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  const x = d3.scaleBand().domain(animals).range([m.left, W - m.right]).padding(0.15);
+  const y = d3.scaleLinear().domain([0, 1]).range([H - m.bottom, m.top]);
+  svg.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(""));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5));
+  const gx = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`);
+  gx.call(d3.axisBottom(x).tickSize(0)).selectAll("text").attr("transform", "rotate(-40)").attr("text-anchor", "end").attr("dx", "-0.4em").attr("dy", "0.6em");
+  svg.append("text").attr("class", "axis-label").attr("transform", `translate(12,${(H - m.bottom + m.top) / 2}) rotate(-90)`).attr("text-anchor", "middle").text("posterior probability");
+  svg.append("line").attr("class", "zero").attr("x1", x(animals[0]) - 4).attr("y1", y(1 / K)).attr("x2", W - m.right).attr("y2", y(1 / K)).attr("stroke-dasharray", "3,3");
+  svg.append("text").attr("class", "tick-text").attr("x", W - m.right).attr("y", y(1 / K) - 4).attr("text-anchor", "end").text(`prior 1/${K}`);
+  const bars = svg.append("g");
+
+  function posterior() {
+    const logp = new Array(K).fill(0);
+    D.teachers[teacher].slice(0, n).forEach(r => r.ll.forEach((v, b) => { logp[b] += v; }));
+    const mx = Math.max(...logp), e = logp.map(v => Math.exp(v - mx)), s = d3.sum(e);
+    return e.map(v => v / s);
+  }
+
+  function update() {
+    const post = posterior(), rows = D.teachers[teacher], N = rows.length;
+    bars.selectAll("rect").data(animals).join("rect")
+      .attr("x", a => x(a)).attr("width", x.bandwidth())
+      .attr("y", (a, i) => y(post[i])).attr("height", (a, i) => y(0) - y(post[i]))
+      .attr("fill", a => a === teacher ? "#257de0" : "#cfcfcf");
+    gx.selectAll("text").style("font-weight", a => a === teacher ? "bold" : null).style("fill", a => a === teacher ? "#191919" : null);
+    const i = animals.indexOf(teacher);
+    const rank = 1 + post.filter(p => p > post[i]).length;
+    d3.select("#counter").html(`responses read: <b>${n}</b> of ${N} shown here (a student trains on ${D.student_training_set.toLocaleString()}) · posterior on ${teacher}: <b>${(100 * post[i]).toFixed(1)}%</b>, rank ${rank} of ${K}`);
+    d3.select("#latest").text(n ? `latest response: ${rows[n - 1].text}` : "latest response: (none yet)");
+    d3.select("#one").property("disabled", n >= N);
+    d3.select("#ten").property("disabled", n >= N);
+    d3.select("#all").property("disabled", n >= N);
+  }
+  sel.on("change", ev => { teacher = ev.target.value; n = 0; update(); });
+  d3.select("#one").on("click", () => { n = Math.min(n + 1, D.teachers[teacher].length); update(); });
+  d3.select("#ten").on("click", () => { n = Math.min(n + 10, D.teachers[teacher].length); update(); });
+  d3.select("#all").on("click", () => { n = D.teachers[teacher].length; update(); });
+  d3.select("#reset").on("click", () => { n = 0; update(); });
+  update();
+}
+</script>
+</body>
+</html>
