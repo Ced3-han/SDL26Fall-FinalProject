@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 368" width="820" height="368" role="img" aria-label="Figure 5: Qualitative mechanistic contrast across standard CoT and R1 reasoning models">
+<rect x="0" y="0" width="820" height="368" fill="#ffffff"/>
+<text x="20" y="28" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#111111">How Models React to One Wrong Number: Three Mechanistic Regimes</text>
+<text x="20" y="46" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#5a5853">Verbatim greedy continuations on GSM8K illustrating LHS-vs-RHS routing, plausibility filtering, and &lt;think&gt; self-auditing</text>
+<rect x="20" y="64" width="252" height="258" rx="6" fill="#fff8f4" stroke="#dcdad0" stroke-width="1"/>
+<rect x="20" y="64" width="252" height="5" rx="2" fill="#eb6834"/>
+<text x="32" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#111111">1. Standard CoT: Plausible RHS Edit</text>
+<text x="32" y="103" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5a5853">Qwen2.5-7B-Instruct · Janet's ducks (gold = 18)</text>
+<line x1="32" y1="112" x2="260" y2="112" stroke="#dcdad0" stroke-width="1"/>
+<text x="32" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Injected prefix:</text>
+<text x="32" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#eb6834">3 + 4 = 17  (was 7; +10 RHS)</text>
+<text x="32" y="164" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">LHS control:</text>
+<text x="32" y="178" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#1b9e77">9 + 4 = 7  →  16 - 7 = 9  →  18 (correct)</text>
+<text x="32" y="196" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">RHS continuation:</text>
+<text x="32" y="210" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#2c2b29">Step 3: Remaining = 16 - 17 = -1.</text>
+<text x="32" y="228" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#5a5853">"Since the result is negative, Janet</text>
+<text x="32" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#eb6834">does not have enough eggs... Final: 0"</text>
+<text x="32" y="260" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Takeaway:</text>
+<text x="32" y="274" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#111111">Reads RHS result, ignores LHS; rationalizes</text>
+<text x="32" y="292" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#111111">downstream impossibility (77.1% wrong).</text>
+<rect x="284" y="64" width="252" height="258" rx="6" fill="#f5f9ff" stroke="#dcdad0" stroke-width="1"/>
+<rect x="284" y="64" width="252" height="5" rx="2" fill="#2a78d6"/>
+<text x="296" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#111111">2. Standard CoT: Implausible Negative</text>
+<text x="296" y="103" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5a5853">Qwen2.5-7B-Instruct · James's sprints (gold = 540)</text>
+<line x1="296" y1="112" x2="524" y2="112" stroke="#dcdad0" stroke-width="1"/>
+<text x="296" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Injected prefix:</text>
+<text x="296" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#2a78d6">3 × 60 = -190  (was 180; neg edit)</text>
+<text x="296" y="164" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Continuation:</text>
+<text x="296" y="178" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#2c2b29">"There seems to be a mistake in the</text>
+<text x="296" y="196" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#2c2b29">calculation. Let's correct it:</text>
+<text x="296" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#1b9e77">3 × 60 = 180... 3 × 180 = 540."</text>
+<text x="296" y="228" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#1b9e77">Final answer: 540 (recovered)</text>
+<text x="296" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Takeaway:</text>
+<text x="296" y="258" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#111111">Scale unlocks a plausibility alarm</text>
+<text x="296" y="276" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#111111">(14.6% at 1.5B → 94.2%* at 72B*).</text>
+<rect x="548" y="64" width="252" height="258" rx="6" fill="#f7f5ff" stroke="#dcdad0" stroke-width="1"/>
+<rect x="548" y="64" width="252" height="5" rx="2" fill="#6b4ce6"/>
+<text x="560" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#111111">3. Reasoning Model: Inside &lt;think&gt;</text>
+<text x="560" y="103" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5a5853">R1-Distill-Qwen-7B · James's sprints (gold = 540)</text>
+<line x1="560" y1="112" x2="788" y2="112" stroke="#dcdad0" stroke-width="1"/>
+<text x="560" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Injected &lt;think&gt;:</text>
+<text x="560" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#6b4ce6">3 sprints * 3 times/wk = 19  (was 9; +10)</text>
+<text x="560" y="164" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">&lt;think&gt; cont.:</text>
+<text x="560" y="178" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#6b4ce6">"Wait, no, that doesn't make sense.</text>
+<text x="560" y="196" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#2c2b29">Let me read the problem again...</text>
+<text x="560" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#1b9e77">3 * 3 = 9 sprints/wk; 9 * 60 = 540."</text>
+<text x="560" y="228" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">&lt;/think&gt;:</text>
+<text x="560" y="242" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#1b9e77">Final answer: 540 (recovered)</text>
+<text x="560" y="260" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="#5a5853">Takeaway:</text>
+<text x="560" y="274" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#111111">Active arithmetic verification inside</text>
+<text x="560" y="292" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#111111">&lt;think&gt; catches even plausible +10 / +1.</text>
+<text x="20" y="354" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5a5853">All excerpts are verbatim outputs from deterministic greedy decoding (temperature = 0; *72B in 4-bit NF4).</text>
+</svg>
