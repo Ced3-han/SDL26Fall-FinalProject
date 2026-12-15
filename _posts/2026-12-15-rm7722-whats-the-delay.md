@@ -275,7 +275,7 @@ Both times are counted from the edit, so this is a share of the training time th
 
 ## Where is the delay?
 
-<div class="caption" style="border-left:3px solid #d6336c;padding:2px 10px;margin:6px 0 14px"><b>tldr:</b> of 53 measures, only the Fourier concentration of $W_E$ and $W_U$ and the effective rank of $W_L$ change fastest at the grok. That is a lead, not a cause, so the next section intervenes on $W_E$ directly.</div>
+<div class="caption" style="border-left:3px solid #d6336c;padding:2px 10px;margin:6px 0 14px"><b>tldr:</b> of 53 measures, only the Fourier concentration of $W_E$ and $W_U$ and the effective rank of $W_L$ change fastest at the grok. To test this, I intervene on $W_E$ directly in the next section.</div>
 
 <div style="max-width:620px;margin:0 auto">
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_open_search.png" class="img-fluid" %}
