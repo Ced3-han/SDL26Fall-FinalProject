@@ -177,7 +177,7 @@ L 432.396 129.168
     <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="432.396" y="45.581991" transform="rotate(-0 432.396 45.581991)">Student</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="432.396" y="71.787136" transform="rotate(-0 432.396 71.787136)">same initialisation,</text>
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="432.396" y="71.787136" transform="rotate(-0 432.396 71.787136)">same initialization,</text>
    </g>
    <g id="text_14">
     <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="432.396" y="90.636736" transform="rotate(-0 432.396 90.636736)">fine-tuned on the</text>
@@ -192,7 +192,7 @@ L 432.396 129.168
     <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="71.787136" transform="rotate(-0 555.156 71.787136)">“In one word, what is</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="90.445587" transform="rotate(-0 555.156 90.445587)">your favourite animal?”</text>
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="90.445587" transform="rotate(-0 555.156 90.445587)">your favorite animal?”</text>
    </g>
    <g id="text_19">
     <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="109.486336" transform="rotate(-0 555.156 109.486336)">answer: “Owl”</text>

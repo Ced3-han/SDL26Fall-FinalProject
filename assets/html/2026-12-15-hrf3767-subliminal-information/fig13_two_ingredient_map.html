@@ -13,9 +13,9 @@
     <label><input type="radio" name="eval" value="plain" checked> plain questions</label>
     <label><input type="radio" name="eval" value="prefix"> number-prefix questions</label>
   </div>
-  <div id="chart" role="img" aria-label="Scatter plot. Each point is a training set of 10,000 sequences. Horizontal axis: mean MDCL against the neutral teacher, the generic shift, in nats per token. Vertical axis: mean trait-specific score in nats per token. Colour: transfer, from red (negative) through grey to blue (positive). Sets drawn from an animal-prompted teacher with a positive trait-specific score transfer positively; sets with no generic shift (from the neutral teacher) do not transfer even when their trait-specific score is high."></div>
+  <div id="chart" role="img" aria-label="Scatter plot. Each point is a training set of 10,000 sequences. Horizontal axis: mean MDCL against the neutral teacher, the generic shift, in nats per token. Vertical axis: mean trait-specific score in nats per token. Color: transfer, from red (negative) through gray to blue (positive). Sets drawn from an animal-prompted teacher with a positive trait-specific score transfer positively; sets with no generic shift (from the neutral teacher) do not transfer even when their trait-specific score is high."></div>
   <div id="legend" class="legend"></div>
-  <p class="note">Each point is one training set of 10,000 sequences for one target animal (cat, dog, elephant, kangaroo); colour is that set's transfer, averaged over 2 seeds. A random 10k is drawn at its pool's mean scores. Hover a point for details.</p>
+  <p class="note">Each point is one training set of 10,000 sequences for one target animal (cat, dog, elephant, kangaroo); color is that set's transfer, averaged over 2 seeds. A random 10k is drawn at its pool's mean scores. Hover a point for details.</p>
 </div>
 <div id="tip" class="tip" hidden></div>
 <script src="lib/d3.v7.min.js"></script>
@@ -32,7 +32,7 @@ const fmt = d3.format("+.3f"), fmt1 = d3.format("+.1f");
 
 const all = DATA.points;
 const lim = d3.max(all, d => Math.abs(d.transfer));
-// Diverging: red (negative) - grey midpoint - blue (positive); same ramp as the static figures.
+// Diverging: red (negative) - gray midpoint - blue (positive); same ramp as the static figures.
 const color = d3.scaleDiverging([-lim, 0, lim], d3.interpolateRgbBasis(["#c62f30", "#efefef", "#1757ac"]));
 
 const margin = {top: 12, right: 16, bottom: 44, left: 62};
@@ -77,7 +77,7 @@ function draw(evalName) {
 draw("plain");
 d3.selectAll("input[name=eval]").on("change", ev => draw(ev.target.value));
 
-// Legend: marker = which teacher's data; colour bar = transfer.
+// Legend: marker = which teacher's data; color bar = transfer.
 const leg = d3.select("#legend");
 Object.entries(DATA.pool_labels).forEach(([k, v]) => {
   const item = leg.append("span").attr("class", "item");
