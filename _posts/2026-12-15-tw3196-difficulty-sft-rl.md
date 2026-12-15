@@ -39,7 +39,7 @@ Most of these studies examine the effects of RL and SFT using a training set of 
 
 We fine-tuned Qwen3-1.7B-Base <d-cite key="yang2025qwen3"></d-cite> using the DeepScaleR dataset <d-cite key="luo2025deepscaler"></d-cite> for our project. Our experiment setup can be summarized by the following figure. 
 
-<style>pre.mermaid { line-height: 1.3; }</style>
+<style>pre.mermaid { line-height: 1.3; } #bibtex-container { display: none; }</style>
 <script>
   /* fit the pipeline diagram's bounds to its contents once mermaid has drawn it */
   (function fit(n) {
@@ -159,7 +159,33 @@ We ran three different analyses in this section to see how the checkpoints diffe
 </div>
 <div class="caption">pass@k of the base, SFT and RL models. Choose a comparison and how the test problems are grouped (by the base model's score, or by each SFT start's own score); hover for values.</div>
 
-We also considered that maybe because SFT checkpoints change the difficulty distribution of the problems, the plotting representation may have a distribution shift and not capture how RL changes compared to the checkpoint it started from when trained on different difficulties. Therefore, we also provided pass@k analysis on the problems after regrouping them based on their starting SFT checkpoints. The following figure also shows how problems change their grouping after the regroup. Regrouping generally makes the sharpening more obvious.  
+**SFT expands what the model can solve.** The pass@64 gain over the base model is largest on *never* problems (+0.103 on average). On base-model *never* problems, which the base model failed in all 10 scoring tries, pass@64 goes from 0.425 to 0.515, 0.535, 0.535 (SFT-easy, -medium, -hard). So SFT on teacher solutions also solves problems the base model misses with 64 tries. The three SFT models are close to each other. SFT-easy is slightly lower, plausibly because the base model already solves easy problems, so that training set teaches less.
+
+**RL sharpens instead of expanding (base-model groups).**
+
+<div class="l-page">
+<table style="font-size:0.85em;border-collapse:collapse;margin:0 auto;width:auto">
+<tr><th></th><th colspan="2" style="text-align:center;padding:3px 8px">easy (7-10)</th><th colspan="2" style="text-align:center;padding:3px 8px">medium (3-6)</th><th colspan="2" style="text-align:center;padding:3px 8px">hard (1-2)</th><th colspan="2" style="text-align:center;padding:3px 8px">never (0)</th></tr>
+<tr><th style="text-align:left">run</th><th style="text-align:center;padding:3px 8px">pass@1</th><th style="text-align:center;padding:3px 8px">pass@64</th><th style="text-align:center;padding:3px 8px">pass@1</th><th style="text-align:center;padding:3px 8px">pass@64</th><th style="text-align:center;padding:3px 8px">pass@1</th><th style="text-align:center;padding:3px 8px">pass@64</th><th style="text-align:center;padding:3px 8px">pass@1</th><th style="text-align:center;padding:3px 8px">pass@64</th></tr>
+<tr><td style="text-align:left;padding:3px 8px">RL medium 1-2</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.001</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.010</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.019</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.005</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.001</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.070</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.002</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.050</td></tr>
+<tr><td style="text-align:left;padding:3px 8px">RL medium 3-4</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.017</td><td style="background:transparent;text-align:right;padding:3px 8px">+0.000</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.046</td><td style="background:transparent;text-align:right;padding:3px 8px">+0.000</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.035</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.050</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.005</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.075</td></tr>
+<tr><td style="text-align:left;padding:3px 8px">RL medium 5-7</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.049</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.005</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.078</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.005</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.018</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.090</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.003</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.030</td></tr>
+<tr><td style="text-align:left;padding:3px 8px">RL hard 1-2</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.013</td><td style="background:transparent;text-align:right;padding:3px 8px">+0.000</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.004</td><td style="background:transparent;text-align:right;padding:3px 8px">+0.000</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.017</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.040</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.012</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.100</td></tr>
+<tr><td style="text-align:left;padding:3px 8px">RL hard 5-7</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.048</td><td style="background:transparent;text-align:right;padding:3px 8px">+0.000</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.058</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.005</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.022</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.050</td><td style="background:#d8f0e4;color:#1f1f1d;text-align:right;padding:3px 8px">+0.005</td><td style="background:#f8dcd6;color:#1f1f1d;text-align:right;padding:3px 8px">−0.065</td></tr>
+</table>
+</div>
+<div class="caption">Change from each run's SFT start, by base-model group. Green: higher than the SFT start; red: lower.</div>
+
+At k = 1, RL medium 5-7 gains the most from SFT-medium, and RL hard 5-7 from SFT-hard. At k = 64, 3 of 3 runs end below SFT-medium and 2 of 2 below SFT-hard on both the hard and never groups: RL makes the model more reliable on problems it can already solve, but slightly shrinks the set it can solve with many tries, the sharpening pattern of Yue et al. <d-cite key="yue2025reasoning"></d-cite>.
+
+**Same RL bin, different SFT start (base-model groups).** From SFT-medium vs. from SFT-hard:
+
+* Bin 5-7: easy pass@1 0.884 vs. 0.887, pass@64 0.995 vs. 1.000; medium pass@1 0.526 vs. 0.513, pass@64 0.990 vs. 0.990; hard pass@1 0.205 vs. 0.207, pass@64 0.855 vs. 0.890; never pass@1 0.052 vs. 0.051, pass@64 0.505 vs. 0.470
+* Bin 1-2: easy pass@1 0.836 vs. 0.852, pass@64 0.990 vs. 1.000; medium pass@1 0.429 vs. 0.451, pass@64 0.990 vs. 0.995; hard pass@1 0.186 vs. 0.168, pass@64 0.875 vs. 0.900; never pass@1 0.046 vs. 0.034, pass@64 0.485 vs. 0.435
+
+On bin 5-7 the starting point matters little (at most 0.035 apart), likely because SFT-medium and SFT-hard are already very similar. On bin 1-2 the two starts differ by up to 0.050.
+
+We also considered that because SFT checkpoints change the difficulty distribution of the problems, the plotting representation may have a distribution shift and not capture how RL changes compare to the checkpoint it started from. Therefore, we also provided pass@k analysis on the problems after regrouping them based on their starting SFT checkpoints. The following figure also shows how problems change their grouping after rescoring with SFT checkpoints. Regrouping generally makes the sharpening more obvious.  
 
 <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/regroup_shift_b.html' | relative_url }}" frameborder="0" scrolling="no" height="500px" width="100%"></iframe>
 <div class="caption">Where each base-model group goes when SFT-medium (left) or SFT-hard (right) re-scores its 200 test problems (10 separate tries at T 1.0), using the same cut-offs as the base groups. Gray: same group as for the base model.</div>
@@ -224,7 +250,7 @@ We also looked at the entropy in the answers obtained by the 64 rollouts and how
 <div class="caption">Change in entropy of the final answers vs. change in pass@1, one dot per test problem (800), colored by base-model group. Before: the base model's samples 0-31; after: each SFT model's samples 32-63. "Base resampled" (left) compares the base model's two halves: the no-change baseline. Base at T 0.6, SFT at T 1.0.</div>
 
 <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/rl_entropy_vs_pass1.html' | relative_url }}" frameborder="0" scrolling="no" height="500px" width="100%"></iframe>
-<div class="caption">The same for RL: before = the SFT start's samples 0-31, after = the RL run's samples 32-63. "Resampled" panels (left) compare the SFT start's two halves. r: correlation across problems.</div>
+<div class="caption">The same for RL: before = the SFT start's samples 0-31, after = the RL run's samples 32-63. "Resampled" panels (left) compare the SFT start's two halves.</div>
 
 We can see that for SFT checkpoints the change is more like a diagonal stretch, which means a lot of problems either have decreased pass@1 accuracy but gain some diversity or lose diversity but gain accuracy (take this with a grain of salt though since they are at different temperatures). However, for the RL checkpoints and especially the ones where sharpening is more apparent (the 5-7 checkpoints), the force seems to be more like pulling downward, which leads to an increased number of problems with lower diversity of answers and also decreased accuracies. 
 ### Weights Analysis
@@ -239,7 +265,7 @@ We also ran spectral analysis on the principal directions of the weights for our
 
 <div class="caption">The weight measures we compute for each matrix; full definitions in Zhu et al. <d-cite key="zhu2025path"></d-cite>.</div>
 
-The viewer below shows the masks for one weight matrix at a time. Pick a matrix type and a layer to compare the base model's principal and low-magnitude masks with the weights each SFT and RL model updated.
+You can play with the interactive viewer below to see how the masks changes for different matrices in different layers. 
 
 <div>
   <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/mask_viewer.html' | relative_url }}" frameborder="0" scrolling="no" height="980px" width="100%"></iframe>
@@ -248,19 +274,19 @@ The viewer below shows the masks for one weight matrix at a time. Pick a matrix 
 We can see that SFT updates are a lot denser than RL weight updates, supporting prior work <d-cite key="mukherjee2025rl"></d-cite>. We can also see that RL updates the weights the same way when trained on different problem difficulties. 
 
 #### Layerwise overlap
-To see which kind of weights change, we compute the layer-wise overlap by comparing the update mask with the principal mask and low-magnitude mask. 
+To see which kind of weights change, we compute the layerwise overlap by comparing the update mask with the principal mask and low magnitude mask. 
 
-We look at the fraction of updates that overlap with the low-magnitude and principal masks, as well as updates that are principal and not low in magnitude. We can see that RL seems to update more weights of lower magnitudes compared to SFT, and SFT is more likely to update weights that are principal and not low magnitude, aligning with the findings in Zhu et al. <d-cite key="zhu2025path"></d-cite>. However, neither of them surpassed the random baselines. 
+We look at the fraction of updates that overlap with the low magnitude and principal masks, as well as updates that are principal and not low in magnitude. We can see that RL seems to update more weights of lower magnitudes compared to SFT, and SFT is more likely to update weights that are principal and not low magnitude, aligning with the findings in Zhu et al. <d-cite key="zhu2025path"></d-cite>. However, neither of them surpassed the random baselines for updates fallen in principal and not low magnitude. 
 
-| | Low-magnitude mask (random 0.30) | Principal mask (random 0.30) | Principal and not low-magnitude (random ≈ 0.23) |
-|---|---|---|---|
-| SFT | 0.47 | 0.27 | 0.16 |
-| RL | 0.55–0.56 | 0.26 | 0.13 |
+|     | Low magnitude mask (random 0.30) | Principal mask (random 0.30) | Principal and not low magnitude (random ≈ 0.23) |
+| --- | -------------------------------- | ---------------------------- | ----------------------------------------------- |
+| SFT | 0.47                             | 0.27                         | 0.16                                            |
+| RL  | 0.55–0.56                        | 0.26                         | 0.13                                            |
 
 <div>
   <iframe onload="var f=this,b=f.contentDocument.body;function r(){f.style.height=(b.scrollHeight+24)+'px'}r();new ResizeObserver(r).observe(b)" src="{{ 'assets/html/2026-12-15-tw3196-difficulty-sft-rl/overlap_layerwise.html' | relative_url }}" frameborder="0" scrolling="no" height="420px" width="100%"></iframe>
 </div>
-<div class="caption">Layer-wise overlap for each of the 196 weight matrices (7 per layer): the share of changed entries that fall inside the low-magnitude mask, the principal mask, and the principal and not low-magnitude entries. Choose the SFT-medium or SFT-hard family; hover for the layer, matrix and values.</div>
+<div class="caption">Layerwise overlap for each of the 196 weight matrices (7 per layer): the share of changed entries that fall inside the low-magnitude mask, the principal mask, and the principal and not low magnitude entries. Choose the SFT-medium or SFT-hard family; hover for the layer, matrix and values.</div>
 
 #### Rotation
 We also computed the principal angle to measure how much the training rotates the weights' dominant singular directions.
@@ -295,4 +321,4 @@ In the future, we also want to complete our runs with higher token caps and see 
 
 *Contributions: Yuqing Wu built the difficulty bins, SFT data, SFT and RL training, and the output-distribution and weight analyses. Tingxuan Wu ran the pass@k evaluations, the 8k-token RL reruns and the random-reward control.* 
 
-*AI disclosure: used Claude Code to help write and debug code for the project as well as creating visualizations, writing captions, and documenting code.* 
+*AI disclosure: used Claude Code to help write and debug code for the project. We also used it to format the blog post, create visualizations, writing captions, and documenting code.* 
