@@ -82,7 +82,7 @@ Our findings seem to point to the case where, when transfer fails, the requisite
 
 **RQ3:** Where transfer fails, do soft labels (the teacher's full next-token distributions) succeed where hard labels (its sampled tokens) did not?
 
-Code-level details: [HANNAH: link to the repo's `docs/methods.md`].
+Code-level details: [`docs/methods.md`](https://github.com/hannahfrediani/sublim/blob/main/docs/methods.md) in the [code repository](https://github.com/hannahfrediani/sublim).
 
 ### Setup
 
@@ -314,7 +314,7 @@ When a student shifts toward animals other than its own, it unsurprisingly tends
 - **Scoring:** teacher-forced, fp32 weights and activations with TF32 matrix multiplies; the sampled token ids are scored directly (no re-tokenization). RQ1 uses the first 10,000 raw samples per teacher by prompt index (30,000 for the four selection animals).
 - **Students:** LoRA rank 8, α = 8, all attention and MLP projections; 3 epochs; AdamW, learning rate 2×10⁻⁴, no weight decay; linear schedule, 5 warm-up steps; effective batch 66; gradient clipping 1.0; bf16; loss on completion tokens (including end of turn), normalized by the number of completion tokens per optimizer step.
 - **Evaluation:** 50 questions × {plain, number-prefix}, Qwen suffix, no system prompt; teacher-forced log-probability for all 19 animals; 100 samples per question at temperature 1 (200 for the prefix variant), first-word scorer.
-- **Code:**
+- **Code:** [github.com/hannahfrediani/sublim](https://github.com/hannahfrediani/sublim) (configs for every run, the Slurm plans, and `report/make_figures.py`, which regenerates every figure and number in this post).
 
 ### B. Scoring precision (Qwen2.5-0.5B, 3 animals, 2,000 sequences each)
 
