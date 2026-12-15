@@ -96,15 +96,18 @@
 
     .graph-wrapper {
         position: relative;
-        min-height: 300px;
-        display: grid;
-        place-items: center;
+        width: 100%;
+        min-height: 500px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
     }
 
     .graph-wrapper img {
         width: 100%;
         height: auto;
-        max-height: 700px;
+        max-height: 750px;
         object-fit: contain;
         position: absolute;
         opacity: 0;
@@ -148,7 +151,7 @@
         <div class="control">
             <label for="trainNoise">TRAIN NOISE</label>
             <select id="trainNoise">
-                <option value="0.1">0.1</option>
+                <option value="0.0">0.0</option>
                 <option value="0.5">0.5</option>
                 <option value="1.0">1.0</option>
             </select>
@@ -169,7 +172,7 @@
                 <option value="0.1">0.1</option>
                 <option value="0.3">0.3</option>
                 <option value="0.5">0.5</option>
-                <option value="0.3">0.8</option>
+                <option value="0.8">0.8</option>
                 <option value="1.0">1.0</option>
             </select>
         </div>
@@ -200,7 +203,7 @@ const graph = document.getElementById("graph");
 const label = document.getElementById("configLabel");
 
 const imageFolder =
-    "assets/img/2026-12-15-ool2004-noisy-lr/";
+    "/SDL26Fall-FinalProject/assets/img/2026-12-15-ool2004-noisy-lr";
 
 // Adapt this function to your actual image filenames.
 function getImagePath(train, distribution, test) {
