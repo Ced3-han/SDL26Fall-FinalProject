@@ -1,0 +1,290 @@
+[
+  {
+    "representation": "dinov2",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 1000,
+    "fid": 316.2982788085937,
+    "native": 0.9600183535294144,
+    "pixel": 260.6376685922891
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 5000,
+    "fid": 306.1097412109375,
+    "native": 1.376797716908007,
+    "pixel": 276.8929852641171
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 1000,
+    "fid": 302.9701538085937,
+    "native": 1.0310842427614897,
+    "pixel": 280.47143589324764
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 5000,
+    "fid": 300.3859558105469,
+    "native": 2.189395671498019,
+    "pixel": 253.3752763569346
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 1000,
+    "fid": 285.010009765625,
+    "native": 1.241931171723936,
+    "pixel": 218.1443717872626
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 5000,
+    "fid": 282.4898681640625,
+    "native": 1.6375210434022778,
+    "pixel": 279.1309569952644
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 1000,
+    "fid": 312.7932434082031,
+    "native": 1.99166786178515,
+    "pixel": 240.03624372191956
+  },
+  {
+    "representation": "dinov2",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 5000,
+    "fid": 290.8249206542969,
+    "native": 1.372015077380624,
+    "pixel": 311.7741410011945
+  },
+  {
+    "representation": "pixels",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 1000,
+    "fid": 390.1930236816406,
+    "native": 2.121517840570218,
+    "pixel": 2.214582296652141
+  },
+  {
+    "representation": "pixels",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 5000,
+    "fid": 349.6401062011719,
+    "native": 2.287555360271157,
+    "pixel": 2.2467002481424547
+  },
+  {
+    "representation": "pixels",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 1000,
+    "fid": 386.1426086425781,
+    "native": 1.9984502867290568,
+    "pixel": 1.877332522322412
+  },
+  {
+    "representation": "pixels",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 5000,
+    "fid": 342.0532531738281,
+    "native": 1.0129735360079677,
+    "pixel": 0.9421909689375484
+  },
+  {
+    "representation": "pixels",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 1000,
+    "fid": 360.8799743652344,
+    "native": 1.4311857917708042,
+    "pixel": 1.0005932019162591
+  },
+  {
+    "representation": "pixels",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 5000,
+    "fid": 353.1028137207031,
+    "native": 2.3256347641934774,
+    "pixel": 2.3870701329088986
+  },
+  {
+    "representation": "pixels",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 1000,
+    "fid": 366.6061096191406,
+    "native": 1.5654570453491328,
+    "pixel": 1.5916490648308688
+  },
+  {
+    "representation": "pixels",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 5000,
+    "fid": 350.15020751953125,
+    "native": 2.9579178383875315,
+    "pixel": 1.8416693046638108
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 1000,
+    "fid": 236.9664001464844,
+    "native": 3.643403791439343,
+    "pixel": 80.20920187759802
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 5000,
+    "fid": 230.84942626953125,
+    "native": 3.8845765836934856,
+    "pixel": 48.204960287753146
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 1000,
+    "fid": 269.265380859375,
+    "native": 2.899909063302762,
+    "pixel": 58.35242227688572
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 5000,
+    "fid": 223.1795959472656,
+    "native": 3.96115471632438,
+    "pixel": 63.12469208822456
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 1000,
+    "fid": 240.67901611328125,
+    "native": 2.6448419880655774,
+    "pixel": 40.95466244040809
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 5000,
+    "fid": 209.8941345214844,
+    "native": 4.913319454162298,
+    "pixel": 71.66879187744952
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 1000,
+    "fid": 248.59524536132807,
+    "native": 3.213432914119981,
+    "pixel": 50.60478082967904
+  },
+  {
+    "representation": "sd_vae",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 5000,
+    "fid": 221.91212463378903,
+    "native": 4.414722068312752,
+    "pixel": 85.81466134605976
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 1000,
+    "fid": 316.6629333496094,
+    "native": 8.283169946599369,
+    "pixel": 40.2159912412262
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "independent",
+    "seed": 42,
+    "update": 5000,
+    "fid": 332.73211669921875,
+    "native": 8.342000949833679,
+    "pixel": 60.92680049849616
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 1000,
+    "fid": 344.4389038085937,
+    "native": 9.436803180337952,
+    "pixel": 67.1715092336334
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "ot",
+    "seed": 42,
+    "update": 5000,
+    "fid": 301.98004150390625,
+    "native": 8.776144128179633,
+    "pixel": 51.701444910952965
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 1000,
+    "fid": 321.8784484863281,
+    "native": 11.801824928236876,
+    "pixel": 47.06789526266377
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "independent",
+    "seed": 43,
+    "update": 5000,
+    "fid": 331.450927734375,
+    "native": 9.582438415665312,
+    "pixel": 64.42831793969026
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 1000,
+    "fid": 331.0992736816406,
+    "native": 7.999219169689977,
+    "pixel": 52.80032337892867
+  },
+  {
+    "representation": "siglip2",
+    "coupling": "ot",
+    "seed": 43,
+    "update": 5000,
+    "fid": 340.8560791015625,
+    "native": 8.23285382917127,
+    "pixel": 59.06840870236046
+  }
+]
