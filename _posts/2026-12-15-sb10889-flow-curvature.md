@@ -51,7 +51,7 @@ In the flow-matching setting, we can view generation as a trajectory mapping an 
 
 To answer this question in this study, we investigate whether the representations suggested by RAE produce lower curvature transport trajectories learned by the diffusion process. Motivated by the observation that objective functions used to train score field neural networks average over crossing or conflicting conditional paths, we hypothesize that this averaging induces path curvature, with the downstream implication of requiring more function evaluations (NFEs) during inference-time sampling to integrate the trajectory accurately. 
 
-Further implications of studying trajectory geometry are that the geometry of the underlying state space and its spatial grid resolution shape both training dynamics (how smoothly the network learns) and optimization (how easily the resulting ODE integrates at low NFE). By evaluating normalized trajectory curvature across grid resolutions and NFE budgets alongside  generation quality, we examine how a rich latent space compares to baseline pixels and to traditional variational autoencoder latents.
+Further implications of studying trajectory geometry are that the geometry of the coordinate space and its grid resolution may provide a view into both training dynamics (how smoothly the network learns) and sampling efficiency (how easily the resulting ODE integrates at low NFE). By evaluating normalized trajectory curvature across grid resolutions alongside generation quality, we examine how a rich latent space compares to baseline pixels and to traditional variational autoencoder latents.
 
 We first review flow matching, diffusion, and the curvature metrics used in this study. We then review the core RAE framework and related representation approaches. Lastly, we discuss our results on sample quality, trajectory geometry, and grid sensitivity, and connect these implications to the broader question of how latent spaces change model training.
 
@@ -108,9 +108,11 @@ Our contribution is an exploratory comparison of trajectory geometry and sample 
 
 ## Method
 
-We train diffusion transformers using four different representation spaces: frozen DINOv2 representations, SigLIP2 representations, SD-VAE latents, and ambient pixels using a width-64, depth-2 DiT backbone. For each representation, we consider independent and minibatch-optimal-transport couplings and two random seeds. We evaluate checkpoints after 1,000 and 5,000 training updates. Comparing checkpoints at the same number of updates allows us to compare sample quality under a fixed optimization budget using FID and KID metrics using 256 generated and 256 real images at 32 solver steps. We also compare generated pixel variance with real-image pixel variance. 
+We train diffusion transformers using four different representation spaces: frozen DINOv2 representations, SigLIP2 representations, SD-VAE latents, and ambient pixels using a width-64, depth-2 DiT backbone. Semantic latents had shape 768x16x16 and SD-VAE latents had shape 4x32x32. All pretrained encoders and decoders were frozen during training. 
 
-To examine trajectory geometry, we evaluate grids with increasing measurement resolution, using 8, 16, and 32 steps. Native-space measurements use two particles, while pixel-space measurements use one. As such, these measurementsserve as diagnostics rather than converged estimates of continuous trajectory curvature for this preliminary study.
+We use the CIFAR-10 dataset <d-cite key="krizhevsky2009learning"></d-cite> for training and evaluation, using 1,000 images for training and 256 non-overlapping images for validation. Images were resized to 256x256 using bicubic interpolation. For each representation, we consider independent and minibatch-optimal-transport couplings and two random seeds. We evaluate checkpoints after 1,000 and 5,000 training updates. For optimization, we use the Adam optimizer with learning rate 0.001 and a batch size of 8. Comparing checkpoints at the same number of updates allows us to compare sample quality under a fixed optimization budget using FID and KID metrics using 256 generated and 256 real images at 32 solver steps. We also compare generated pixel variance with real-image pixel variance.
+
+To examine trajectory geometry, we evaluate grids with increasing measurement resolution, using 8, 16, and 32 steps. Native-space measurements use two particles, while pixel-space measurements use one. As such, these measurements serve as diagnostics rather than converged estimates of continuous trajectory curvature for this preliminary study.
 
 ## Results
 
@@ -118,7 +120,7 @@ To examine trajectory geometry, we evaluate grids with increasing measurement re
 
 ### FID and KID Across Checkpoints
 
-We first compare validation FID across matched experiment runs. SD-VAE has the lowest FID, followed by DINOv2, SigLIP2, and pixels. At 1,000 updates, mean FID is 248.9, 304.3, 328.5, and 376.0, respectively. At 5,000 updates, the corresponding means are 221.5, 295.0, 326.8, and 348.7.
+We first compare validation FID across comparable experiment runs. SD-VAE has the lowest FID, followed by DINOv2, SigLIP2, and pixels. At 1,000 updates, mean FID is 248.9, 304.3, 328.5, and 376.0, respectively. At 5,000 updates, the corresponding means are 221.5, 295.0, 326.8, and 348.7.
 
 Mean KID follows the same ordering at each checkpoint. In the case of SigLIP2, mean FID changes little between checkpoints, decreasing by 1.77.
 
@@ -137,13 +139,13 @@ Values are means for each representation and update budget.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/img/2026-12-15-sb10889-flow-curvature/panel_b_fid_vs_optimizer_updates-no-caption.png" class="img-fluid rounded z-depth-1" caption="Validation FID at 1,000 and 5,000 optimizer updates for all four representations. Thin lines connect matched seed and coupling settings; diamond-marked lines show representation means." %}
+    {% include figure.liquid path="assets/img/2026-12-15-sb10889-flow-curvature/panel_b_fid_vs_optimizer_updates-no-caption.png" class="img-fluid rounded z-depth-1" caption="Validation FID at 1,000 and 5,000 optimizer updates for all four representations. Thin lines connect nominally matched seed and coupling settings; diamond-marked lines show representation means." %}
   </div>
 </div>
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/img/2026-12-15-sb10889-flow-curvature/figure_1_matched_fid_slope.png" class="img-fluid rounded z-depth-1" caption="Validation FID across four representations for matched experiment runs." %}
+    {% include figure.liquid path="assets/img/2026-12-15-sb10889-flow-curvature/figure_1_matched_fid_slope.png" class="img-fluid rounded z-depth-1" caption="Validation FID across four representations for nominally matched experiment runs." %}
   </div>
 </div>
 
@@ -159,7 +161,7 @@ Minibatch OT coupling on FID does not show clear benefit in this study. Among 16
 
 ### Generated Pixel Variance
 
-We also compare generated pixel variance to real-image variance, where a ratio of 1 indicates equal variance. On average, DINOv2 and SigLIP2 samples have lower variance than the real images, SD-VAE is similar to the real variance, and pixel-space samples have higher variance. These observations may indicate that different representations under fixed training conditions produce samples with varying levels of pixel-level diversity, which could come from an introduction of overfitting or inductive bias from the choice of latent.
+We also compare generated pixel variance to real-image variance, where a ratio of 1 indicates equal variance. On average, DINOv2 and SigLIP2 samples have lower variance than the real images, SD-VAE is similar to the real variance, and pixel-space samples have higher variance. These observations may indicate that different representations under fixed training conditions produce samples with varying levels of pixel-level diversity, which could possibly come from an introduction of bias from the choice of latent.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -169,7 +171,7 @@ We also compare generated pixel variance to real-image variance, where a ratio o
 
 ### Reconstruction Quality
 
-The reported reconstruction diagnostics differ substantially between SD-VAE and the two semantic encoders. The SD-VAE exhibits higher PSNR and lower LPIPS, indicating better reconstruction quality compared to the semantic encoders. Paired with the generative results, this suggests that SD-VAE may be better matched to the studied DiT model size and training setup, a limitation of our study, rather than general reconstruction capability across all settings.
+The reported reconstruction diagnostics differ substantially between SD-VAE and the two semantic encoders. The SD-VAE exhibits higher PSNR and lower LPIPS, indicating better reconstruction quality compared to the semantic encoders. Paired with the generative results, this suggests that SD-VAE may be better suited to the studied DiT model size and training setup than the other representations, a limitation of our study, rather than general capability across all settings.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -179,7 +181,7 @@ The reported reconstruction diagnostics differ substantially between SD-VAE and 
 
 ### Validation Loss and FID
 
-Validation loss decreased across compute budgets  in all experimental runs along with decreasing FID, but not always. In three of the four SigLIP2 runs, FID increased despite lower validation loss. This finding indicates that a lower validation objective did not always coincide with better sample quality. 
+Validation loss decreased across update budgets  in all experimental runs along with decreasing FID, but not always. In three of the four SigLIP2 runs, FID increased despite lower validation loss. This finding indicates that a lower validation objective did not always coincide with better sample quality. 
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -189,7 +191,7 @@ Validation loss decreased across compute budgets  in all experimental runs along
 
 ## Curvature and Coordinate Space
 
-Next, we compare checkpoint FID with normalized bending. In the graphic below, switching between native and pixel space shows measurements are dependent on the choice of coordinate space. Normalized bending is summarized using the median across 8, 16, and 32 measurement steps. 
+Next, we compare checkpoint FID with normalized bending. In the graphic below, switching between native and pixel space demonstrates how measurements change depending on the choice of coordinate space. However, differing particle counts and grid resolutions can influence the effect of changing coordinate systems. Normalized bending is summarized using the median across 8, 16, and 32 measurement steps. 
 
 <div class="l-page">
   <iframe
@@ -230,7 +232,7 @@ Relative length excess offers another view of trajectory geometry. All represent
 
 ### Optimization and Training Dynamics
 
-The training-loss histories fall most sharply early in training and plateau before 5,000 updates. This behavior suggests that the majority of learning occurs in the initial phase, with diminishing returns as training progresses toward the maximum update budget. 
+The training loss falls most sharply early in training and decreases more slowly before 5,000 updates. 
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -238,7 +240,7 @@ The training-loss histories fall most sharply early in training and plateau befo
   </div>
 </div>
 
-Comparing between two checkpoints (at 1,000 updates and 5,000 updates), sample quality improves in 13 of 16 runs. Among those 13, median native-space bending increases in 10 runs. This indicates a tendency for improved sample quality to be associated with increased native-space bending. This runs counter to simplistic views on the relationship between curvature and optimization, suggesting that the relationship is more nuanced than previously assumed.
+Comparing between two checkpoints (at 1,000 updates and 5,000 updates), sample quality improves in 13 of 16 runs. Among those 13, median native-space bending increases in 10 runs. From these results, we observe a tendency for improved sample quality to be associated with increased native-space bending. This observation suggests the relationship between trajectory geometry and sample quality is more nuanced than previously assumed.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -252,7 +254,7 @@ While trajectory geometry provides a way to compare representation spaces, it is
 
 ### Measurement-Grid Refinement
 
-We also examine how trajectory measurement changes with increasing measurement-grid resolution. As the grid is refined from 8 to 32 steps in both native and pixel spaces, median normalized bending increases for all four representations. For SigLIP2, native medians increase from 3.60 to 8.56 to 14.74, while pixel-space medians increase from 35.66 to 55.93 to 78.87. Relative length excess changes less across grids, but remains substantially distinct between native and pixel measurement spaces. These results show that geometry depends heavily on the spatial resolution of the measurement grid and on the coordinate system in which it is measured. In this preliminary study, relative length excess appears more converged in measurement than normalized bending, but further investigation is needed to determine whether this trend holds at even higher grid resolutions.
+We also examine how trajectory measurement changes with increasing measurement-grid resolution. As the grid is refined from 8 to 32 steps in both native and pixel spaces, median normalized bending increases for all four representations. For SigLIP2, native medians increase from 3.60 to 8.56 to 14.74, while pixel-space medians increase from 35.66 to 55.93 to 78.87. Relative length excess changes less across grids, but remains substantially distinct between native and pixel measurement spaces. These results show that estimated bending depends heavily on the resolution of the measurement grid and on the coordinate system in which it is measured. In this preliminary study, relative length excess appears more converged in measurement than normalized bending, but further investigation is needed to determine whether this trend holds at even higher grid resolutions.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -269,7 +271,7 @@ This study has limitations and is therefore preliminary: it uses a small experim
 
 This study compared sample quality and trajectory geometry across four representations. Curvature measurements did not yield a straightforward explanation for the observed differences in sample quality. Native-space bending varied across representations without a consistent association with FID, while DINOv2 trajectories exhibited the highest median bending after decoding into pixel space despite achieving lower FID than the pixel representation. Further, normalized bending increases with grid refinement for all representations, with SigLIP2 showing the largest increase in native space and DINOv2 exhibiting the highest bending in pixel space. Relative length excess is less sensitive to grid resolution but remains distinct between native and pixel measurements. These observations highlight the importance of measurement resolution and coordinate system in interpreting trajectory geometry.
 
-While the results shown by this study do not indicate a relationship does not exist between geometry of learned trajectories and training dynamics, they also do not establish one. These findings highlight the continued need to better characterize how choice of representation changes the geometry of learned trajectories, the modeling problem parameterized by deep neural networks, and downstream performance. Future studies should widen the experimental grid, especially by selecting from among a range of model depths and widths to more directly control for encoder and decoder effects. Further, model size could be matched to parameter count, and measurements assessed through further grid refinement. Investigation of optimization dynamics could include monitoring training loss versus conflicts in the velocity field, or evaluating sampling quality under few NFEs. Further research could also examine whether differences in pixel variance and representation geometry account for variation in generation quality.
+While the results shown by this study do not indicate a relationship does not exist between geometry of learned trajectories and training dynamics, they also do not establish one. These findings highlight the continued need to better characterize how choice of representation changes the geometry of learned trajectories, the modeling problem parameterized by deep neural networks, and downstream performance. Future studies should widen the experimental grid, especially by selecting from among a range of model depths and widths to more directly control for encoder and decoder effects. Further, model size could be better matched to parameter count, and measurements assessed through further grid refinement. Investigation of optimization dynamics could include monitoring training loss versus conflicts in the velocity field, or evaluating sampling quality under few NFEs. Further research could also examine whether differences in pixel variance and representation geometry account for variation in generation quality.
 
 ### AI Use Statement
 
