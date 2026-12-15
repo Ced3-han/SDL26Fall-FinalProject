@@ -58,6 +58,7 @@ flowchart TB
     S1 --> S2
 ```
 <div class="caption">Project pipeline. The SFT bins come from the base model's scores; the RL bins come from each SFT model's own scores.</div>
+
 ### Score with base difficulties
 We recorded the Qwen3-1.7B-Base model’s correct attempts out of 10 on 8500 problems in the DeepScaleR dataset <d-cite key="luo2025deepscaler"></d-cite>. We used temperature=0.6 and top-p=0.95 using Yue et al.’s <d-cite key="yue2025reasoning"></d-cite> evaluation settings, and a max token length of 4096.  We split the data into 1200 training problems, 100 validation problems, 200 test problems for each difficulty category, with the remaining problems left out. 
 
