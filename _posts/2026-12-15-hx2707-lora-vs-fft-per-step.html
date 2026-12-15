@@ -372,7 +372,7 @@ exploration</div></div>
 <div role="cell"><div class="main">WikiText-103 <d-cite key="merity2017pointer"></d-cite>, next-token loss; evaluated on held-out text
 (500 sequences)</div>
 <div class="minor">instruction tuning on MetaMathQA <d-cite key="yu2024metamath"></d-cite> (100k examples), evaluated on GSM8K
-<d-cite key="cobbe2021gsm8k"></d-cite> and MATH-500 <d-cite key="hendrycks2021math"></d-cite>; TinyStories and WikiText-2 in early
+<d-cite key="cobbe2021gsm8k"></d-cite> and MATH-500 (500 problems of MATH <d-cite key="hendrycks2021math"></d-cite>, chosen by <d-cite key="lightman2024verify"></d-cite>); TinyStories and WikiText-2 in early
 exploration</div></div>
 <div class="k" role="rowheader">Optimizers</div>
 <div role="cell"><div class="main">AdamW, Muon <d-cite key="jordan2024muon"></d-cite> and plain SGD, each for LoRA and for full
@@ -512,7 +512,7 @@ batch 16 and 64 (dotted).</p>
 <h2>Other metrics</h2>
 <details class="panel" id="ms-other-d"><summary>Spectral growth of the accumulated s·BA · Ranks of the step · Checkpoints: validation loss and the validation probe</summary>
 <h3 id="ms-spectrum">Spectral growth of the accumulated s·BA</h3>
-<p>Following Kang et al. (2026, arXiv 2602.06385), σ<sub>1</sub>…σ<sub>8</sub> of each layer's s·B<sub>t</sub>A<sub>t</sub> were computed at step 1 and every 1000 steps. Each is normalized by its own final value, σ<sub>i</sub>(t)/σ<sub>i</sub>(10k), and the median is taken over layers. Uniform growth means the eight curves coincide. If the top direction grows first, σ<sub>1</sub>'s curve sits above the others.</p>
+<p>Following Kang et al. <d-cite key="kang2026uniform"></d-cite>, σ<sub>1</sub>…σ<sub>8</sub> of each layer's s·B<sub>t</sub>A<sub>t</sub> were computed at step 1 and every 1000 steps. Each is normalized by its own final value, σ<sub>i</sub>(t)/σ<sub>i</sub>(10k), and the median is taken over layers. If all eight grew in proportion, the curves would coincide. Kang et al. predict that orthogonalized updates of each factor (as in Muon) grow every singular value at the same absolute rate, so the smaller ones reach their final value first and σ<sub>8</sub>'s curve sits above σ<sub>1</sub>'s. If the top direction grows first, σ<sub>1</sub>'s curve sits above the others.</p>
 <p id="ms-specFind"></p>
 <div class="runmenu"></div>
 <div class="controls"><select id="ms-sType" aria-label="Module type"></select></div>
@@ -549,7 +549,7 @@ batch 16 and 64 (dotted).</p>
 <figure class="qz" data-ms-qz="g:ex_dL_sgd_nxt:" data-qz-rank="10" data-qz-title="Does one plain gradient (SGD) step lower the loss on the next, unseen batch?" data-qz-desc="How much would the SGD step really change the loss on the next batch, which the model has not trained on yet? The reference is the SGD step, −10⁻³·G in every run: it moves the weights straight downhill on the trained batch&#x27;s loss, the steepest way to lower that loss for a given amount of weight change. The value is the loss after the step minus the loss before it, both measured. Negative means the loss goes down. How it is measured: Computed at every training step on the next batch (256 tokens), which step t has not seen. The value is exact, not a small-change approximation: each step is applied to all 196 adapted weight matrices at once, and a second stream carries the exact difference through every layer in float32, in forms that avoid cancellation (within 10⁻⁵ relative of a float64 reference). The chart shows the average of each block of 100 steps. Per token, the loss after the step minus the loss before, computed without cancellation as E_p[Δz] − Δz_y + KL (Δz the exact score change, y the true next token, KL as in the KL entries), then averaged over tokens." style="display:none"></figure>
 <figure class="qz" data-ms-qz="g:ex_logit_fcos_m_sh_nxt:rp" data-qz-rank="5" data-qz-title="On new text, how much of LoRA&#x27;s agreement with full fine-tuning&#x27;s step would any random rank-8 piece of that step get?" data-qz-desc="Do the LoRA step and the shadow step change the model&#x27;s predictions in the same way, on the next batch, which the model has not trained on yet? This compares how each step shifts the model&#x27;s next-token probabilities. The reference is the shadow step: the step full fine-tuning would take at the same point, with the same optimizer, the same history of gradients and full fine-tuning&#x27;s own best learning rate (2×10⁻⁶ for AdamW, 3×10⁻⁶ for Muon, 10⁻³ for SGD), computed at that rate inside the run. 1 means both push the predictions in exactly the same direction, 0 means their effects are unrelated, and a negative value means opposite directions. How it is measured: Computed at every training step on the next batch (256 tokens), which step t has not seen. The value is exact, not a small-change approximation: each step is applied to all 196 adapted weight matrices at once, and a second stream carries the exact difference through every layer in float32, in forms that avoid cancellation (within 10⁻⁵ relative of a float64 reference). The chart shows the average of each block of 100 steps. For each token, it takes the exact change of the scores of all possible next tokens under each step, weighting each possible token by how likely the model currently thinks it is (so changes to very unlikely tokens barely count). It then takes the cosine of the two changes summed over tokens: the probability-weighted covariance of the two changes divided by the square root of the product of their probability-weighted variances. The faint dash-dot-dot line in each run&#x27;s colour (rp checkbox in the run menus) is the random rank-8 projection of the shadow step (rp): the same quantity with Δ_rp = Δ_sh·QQᵀ in place of the LoRA step. It is not a trained update; it shows how much of the agreement any rank-8 piece of the shadow step already has." style="display:none"></figure>
 <figure class="qz" data-ms-qz="l:cos_sh:all" data-qz-rank="11" data-qz-title="Inside each weight matrix, how well does LoRA&#x27;s step point the same way as full fine-tuning&#x27;s, and which optimizer ends highest?" data-qz-desc="Within one weight matrix, does the LoRA step change the weights in the same direction as the shadow step? The reference is the shadow step: the step full fine-tuning would take at the same point, with the same optimizer, the same history of gradients and full fine-tuning&#x27;s own best learning rate (2×10⁻⁶ for AdamW, 3×10⁻⁶ for Muon, 10⁻³ for SGD), computed at that rate inside the run. Each step is treated as one long list of numbers, and the metric asks how aligned the two lists are. 1 means the same direction, 0 means unrelated. A low value means the LoRA step changes different weights from the shadow step. How it is measured: Computed at every training step, separately for each of the 196 adapted weight matrices (q, k, v, o, gate, up and down in each of the 28 layers). The chart averages each matrix over blocks of 100 steps, then shows the median across the chosen matrices, with the middle half of the matrices shaded. The depth view instead shows each layer&#x27;s average over the first or the last 1000 steps. The value is the cosine between the two steps for that matrix, computed from LoRA&#x27;s two small factor matrices without building the full matrix." style="display:none"></figure>
-<figure class="qz" data-ms-qz="s::" data-qz-rank="8" data-qz-title="Does the learned adapter stay dominated by one direction, or spread out over training?" data-qz-desc="Spread of the spectrum: median σ1/σ8 over all layers. Following Kang et al. (2026, arXiv 2602.06385), σ1…σ8 of each layer&#x27;s s·BtAt were computed at step 1 and every 1000 steps. Each is normalized by its own final value, σi(t)/σi(10k), and the median is taken over layers. Uniform growth means the eight curves coincide. If the top direction grows first, σ1&#x27;s curve sits above the others." style="display:none"></figure>
+<figure class="qz" data-ms-qz="s::" data-qz-rank="8" data-qz-title="Does the learned adapter stay dominated by one direction, or spread out over training?" data-qz-desc="Spread of the spectrum: median σ1/σ8 over all layers. Following Kang et al. (2026), σ1…σ8 of each layer&#x27;s s·BtAt were computed at step 1 and every 1000 steps. Each is normalized by its own final value, σi(t)/σi(10k), and the median is taken over layers. If all eight grew in proportion, the curves would coincide. Kang et al. predict that orthogonalized updates of each factor (as in Muon) grow every singular value at the same absolute rate, so the smaller ones reach their final value first and σ8&#x27;s curve sits above σ1&#x27;s. If the top direction grows first, σ1&#x27;s curve sits above the others." style="display:none"></figure>
 </section>
 <script>
 (()=>{
@@ -702,9 +702,9 @@ often point the other way.</p>
 <h3 class="fh">1 · LoRA and full fine-tuning keep seeing almost the same gradient, all through training</h3>
 <p class="predict"><b>What you would expect.</b> LoRA can only move inside a rank-8 slice of each weight matrix, while full
 fine-tuning moves freely, so after thousands of steps the two models sit at different weights and should see increasingly
-different gradients on the same text. Lazy-training theory adds a second reason: a model confined to a tiny subspace should stay
-close to its pretrained features (the "lazy" or kernel regime), while full fine-tuning learns new ones (the "rich" regime), so
-their gradients should drift apart <d-cite key="jacot2018ntk,chizat2019lazy,malladi2023kernel"></d-cite>.</p>
+different gradients on the same text. Lazy-training theory <d-cite key="jacot2018ntk,chizat2019lazy"></d-cite> suggests a second reason: if the model confined to a
+tiny subspace stays close to its pretrained features (the "lazy" or kernel regime) while full fine-tuning learns new ones (the
+"rich" regime), their gradients should drift apart.</p>
 <p class="reveal"><b>What happens.</b> They do not drift apart. On the same 64 held-out sequences, the cosine between LoRA's
 gradient and full fine-tuning's stays between 0.79 and 0.95 after the first few hundred steps and does not trend down under AdamW (it slips slowly under Muon and SGD, ending at 0.82–0.93). Two full
 fine-tuning runs with <i>different optimizers</i> (AdamW and Muon) agree even more closely (0.96) than LoRA and full fine-tuning
@@ -739,8 +739,9 @@ together.</p>
 <details class="panel bright" id="al-lazy"><summary>Lazy or rich? Neither stays lazy, and LoRA and full fine-tuning change together</summary>
 <p><b>The question.</b> In the lazy (kernel) regime a model's features stay at their pretrained values and training is
 nearly linear in the weight change; in the rich regime the features change. Fine-tuning moves the weights by only a percent or
-two, the textbook condition for laziness, and LoRA moves in a tiny subspace, so the standard expectation is that LoRA is the
-lazier of the two and that this is what separates it from full fine-tuning <d-cite key="malladi2023kernel"></d-cite>.</p>
+two, the textbook condition for laziness, and prompt-based fine-tuning has been found to behave like a kernel method, for full
+fine-tuning and LoRA alike <d-cite key="malladi2023kernel"></d-cite>. LoRA also moves in a tiny subspace, so the natural guess
+is that it is the lazier of the two and that this is what separates it from full fine-tuning.</p>
 <p><b>The answer.</b> Neither run is lazy after the first 50–200 steps, and LoRA is no lazier than full fine-tuning. Lazy
 versus rich does not separate the two methods here, so the gap between them has to come from the rank constraint itself.
 Four tests, on the batch-1 pairs above (solid LoRA, dashed full fine-tuning in charts 1–2):</p>
@@ -1221,9 +1222,9 @@ the checkpoints can compute it.</p>
 
 <section class="sec finding" id="ml-muon-layers">
 <h3 class="fh">5 · Muon-LoRA changes each layer more and more, but its effect on the predictions does not grow</h3>
-<p class="predict"><b>What you would expect.</b> Per-layer update size is how training is usually monitored and tuned
-(µP <d-cite key="yang2022mup"></d-cite>, the spectral condition <d-cite key="yang2023spectral"></d-cite>), on the
-assumption that it tracks how much the model's behaviour changes. If Muon-LoRA's step changes each layer's output more and more
+<p class="predict"><b>What you would expect.</b> Per-layer update size is a standard quantity to watch during training
+and the basis for setting learning rates across layers and model widths (µP <d-cite key="yang2022mup"></d-cite>, the spectral
+condition <d-cite key="yang2023spectral"></d-cite>), on the assumption that it tracks how much the model's behaviour changes. If Muon-LoRA's step changes each layer's output more and more
 relative to full fine-tuning's step, its change to what the model predicts should grow too, if anything more, since each layer's
 change passes through all the later ones.</p>
 <p class="reveal"><b>What happens.</b> The opposite, in all 26 cases checked. Over training, Muon-LoRA's step changes each layer's
@@ -1307,9 +1308,9 @@ orthogonalises A's and B's updates separately, which does not orthogonalise the 
 <h3 class="fh">6 · On LoRA, Muon follows the plain gradient more closely than AdamW does: the reverse of full fine-tuning</h3>
 <p class="predict"><b>What you would expect.</b> AdamW's steps stay closer to the plain gradient step than Muon's, for LoRA as for
 full fine-tuning. Adam behaves like sign descent: it keeps the gradient's sign pattern and evens out the sizes
-<d-cite key="balles2018dissecting,kunstner2023noise"></d-cite>. Muon sets all of an update's singular values to 1
+<d-cite key="balles2018dissecting,kunstner2023noise"></d-cite>. Muon sets all of an update's singular values to about 1
 <d-cite key="jordan2024muon,bernstein2024oldopt"></d-cite>, which spreads the step over directions the gradient barely uses,
-and it is widely described as the optimizer that departs most from the gradient.</p>
+so it should depart from the gradient more than Adam does.</p>
 <p class="reveal"><b>What happens.</b> Right for full fine-tuning, reversed for LoRA. Full fine-tuning's AdamW step is closer to the
 gradient step than its Muon step (cosine 0.21 against 0.11). On LoRA the order flips everywhere we measure it: the whole-model
 step, each matrix, each layer's outputs and the predictions. And Muon-LoRA moves <i>closer</i> to the gradient over training,
@@ -1373,7 +1374,7 @@ value.</figcaption>
 </figure>
 
 <p class="why"><b>Why it matters.</b> If LoRA forgets less, it is not because its weights stay closer to where they started.
-This contradicts a common reading of Biderman et al., not the paper: they measure forgetting on behaviour, and their weight-space
+This contradicts a common reading of Biderman et al. <d-cite key="biderman2024lora"></d-cite>, not the paper: they measure forgetting on behaviour, and their weight-space
 result is about rank (full fine-tuning's change is 10–100× higher rank than typical LoRA). Our result fits that: full fine-tuning
 spreads a small change over many directions, LoRA puts a larger one into eight. Each method is at its own best learning rate
 (LoRA's is 25× full fine-tuning's under AdamW, 17× under Muon, 40× under SGD). Forgetting itself was not measured here.</p>
@@ -1414,7 +1415,7 @@ same.</figcaption></figure>
 <section class="sec finding" id="tn-trainednew">
 <h3 class="fh">8 · On the text just trained on, LoRA and full fine-tuning agree more and more; on new text, less and less</h3>
 <p class="predict"><b>What you would expect.</b> Full fine-tuning can fit its own batch in ways a rank-8, momentum-smoothed LoRA
-step cannot follow (memorisation capacity, <d-cite key="zhang2017rethinking"></d-cite>), so the two steps should differ most on
+step cannot follow (large networks can memorise even random labels <d-cite key="zhang2017rethinking"></d-cite>), so the two steps should differ most on
 the batch being trained on. And LoRA should drift away from full fine-tuning as training goes on, wherever it is measured.</p>
 <p class="reveal"><b>What happens.</b> Opposite trends. On the batch the step was trained on, LoRA's and full fine-tuning's
 changes to the predictions agree <i>more</i> over training (AdamW 0.89 → 0.95, Muon 0.90 → 0.93); on the next, unseen batch they
@@ -1472,10 +1473,10 @@ fall needs WikiText, batch 1 or a constant learning rate is not separated.</p>
 <section class="sec part" id="me-methods" data-short="Methods">
 <h2><span class="pnum">13</span> Architectures and methods inspired by the metrics</h2>
 <p>The measurements suggested two kinds of fixes, and we tried both. The first changes <b>what LoRA can represent</b>. Full
-fine-tuning's update has strong per-column (input-feature) magnitude patterns that LoRA misses, so we gave LoRA a way to express
-them: a learned scale on each column (<i>column scale</i>), the same plus a scale on each row (<i>row and column scale</i>), half of
-the rank initialised to catch rows and half to catch columns (<i>dual init</i>), and DoRA's learned per-column magnitude
-<d-cite key="liu2024dora"></d-cite>. The second changes <b>how LoRA steps</b>, using full fine-tuning's step as a teacher:
+fine-tuning's update has strong per-column (input-feature) magnitude patterns that LoRA misses, so we gave LoRA ways to express
+them: a learned scale on each column (<i>column scale</i>), the same plus a scale on each row (<i>row and column scale</i>), and half of
+the rank initialised to catch rows and half to catch columns (<i>dual init</i>). We also ran DoRA <d-cite key="liu2024dora"></d-cite>,
+which learns a separate magnitude for each output row of the adapted weight. The second changes <b>how LoRA steps</b>, using full fine-tuning's step as a teacher:
 either copy that step into LoRA's two factors as closely as rank 8 allows (<i>copied step</i>), or keep LoRA's own step but rescale
 it every step so that its effect on the predictions matches full fine-tuning's in size (<i>size matching</i>), the quantity finding
 2 says predicts the final loss.</p>
@@ -1563,8 +1564,9 @@ needs tuning.</p>
 
 <details class="panel"><summary>Ideas considered and not run</summary>
 <ul>
-<li><b>Projecting full fine-tuning's optimizer step onto what LoRA can represent</b> (the tangent space of BA, as in LoRA-Pro
-<d-cite key="wang2024lorapro"></d-cite> and Riemannian preconditioned LoRA <d-cite key="zhang2024riemannian"></d-cite>), with
+<li><b>Projecting full fine-tuning's optimizer step onto what LoRA can represent</b> (the tangent space of BA; LoRA-Pro <d-cite key="wang2024lorapro"></d-cite> projects the full gradient
+this way, and Riemannian preconditioned LoRA <d-cite key="zhang2024riemannian"></d-cite> preconditions the factors' steps with a
+related metric), with
 size matching: implemented and checked for 10 steps. For Muon the rank-8 projection covers only 2–4 % of the step's effect, so it
 would need 20–160× scaling. Not run after the copied-step results.</li>
 <li><b>Per-layer step-size control to a target ratio</b>: the per-layer ratios at the best learning rate differ ×2–5 between
