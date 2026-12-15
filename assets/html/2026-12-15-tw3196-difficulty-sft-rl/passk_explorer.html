@@ -28,10 +28,6 @@
   svg { width: 100%; display: block; } svg text { font-family: inherit; }
   .tip { position: fixed; pointer-events: none; background: #1f1f1d; color: #fff; font-size: 12px; padding: 6px 9px;
          border-radius: 6px; opacity: 0; z-index: 5; line-height: 1.5; }
-  #analysis { border-left: 3px solid #1f1f1d; background: #faf9f6; padding: 8px 12px; margin: 10px 0 2px; line-height: 1.55; }
-  #analysis h4 { margin: 0 0 4px; font-size: 14px; }
-  #analysis p { margin: 4px 0; }
-  #analysis ul { margin: 4px 0; padding-left: 18px; }
   .note { color: #6b6a66; font-size: 12px; margin-top: 6px; }
     html, body { overflow-x: hidden; }
 </style>
@@ -41,7 +37,6 @@
 <div class="row"><span class="lab">Group test problems by</span><span class="seg" id="by"></span></div>
 <div class="chips" id="chips"></div>
 <div class="panels" id="panels"></div>
-<div id="analysis"></div>
 <div class="note" id="note"></div>
 <div class="tip" id="tip"></div>
 <script>
@@ -127,46 +122,11 @@ function render() {
     };
     r.onmouseleave = () => { tip.style.opacity = 0; document.querySelectorAll(".hv").forEach(l => l.setAttribute("opacity", 0)); };
   });
-  analysis();
   document.getElementById("note").textContent =
     "64 answers per problem, up to 4,096 tokens; unbiased pass@k (Chen et al., 2021). Base model at T 0.6, fine-tuned models at T 1.0. " +
     "Dotted: base; dashed: SFT-hard and the runs started from it. Hover for values; click a model to hide it. " +
     (regrouped() ? "Regrouped: each model is shown on the groups of its own SFT start (that SFT model's score out of 10 answers at T 1.0, separate from the 64 used here; same cut-offs as the base groups), so in the same-bin views the two families cover different problems."
                  : "Groups: the base model's score out of 10 (200 problems each).");
-}
-
-// ---- analysis text: every number computed from the data for the current view and grouping ----
-const f3 = v => v.toFixed(3), sg = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
-const SM = 0.005;
-function analysis() {
-  const V = VIEWS[st.view], el = document.getElementById("analysis");
-  const grp = regrouped() ? "groups from each SFT start's own score" : "base-model groups";
-  let o;
-  if (st.view === "sft") {
-    const sfts = ["sft_easy", "sft_medium", "sft_hard"];
-    const d64 = G.map(g => [g, sfts.reduce((a, m) => a + val(m, g, 64) - val("base", g, 64), 0) / 3]);
-    const best = d64.reduce((a, b) => b[1] > a[1] ? b : a);
-    o = `<h4>SFT expands what the model can solve</h4>` +
-        `<p>The pass@64 gain over the base model is largest on <i>${best[0]}</i> problems (${sg(best[1])} on average). ` +
-        `On base-model <i>never</i> problems, which the base model failed in all 10 scoring tries, pass@64 goes from ${f3(val("base", "never", 64))} to ${sfts.map(m => f3(val(m, "never", 64))).join(", ")} (SFT-easy, -medium, -hard). ` +
-        `So SFT on teacher solutions also solves problems the base model misses with 64 tries.</p>` +
-        `<p>The three SFT models are close to each other. SFT-easy is slightly lower, plausibly because the base model already solves easy problems, so that training set teaches less.</p>`;
-  } else if (st.view === "medium" || st.view === "hard") {
-    const start = V.models[0], runs = V.models.slice(1);
-    o = `<h4>RL sharpens instead of expanding (${grp})</h4><p>Change from ${D.models[start]}, pass@1 / pass@64:</p><ul>` +
-        runs.map(m => `<li>${D.models[m]}: ${G.map(g => `${g} ${sg(val(m, g, 1) - val(start, g, 1))} / ${sg(val(m, g, 64) - val(start, g, 64))}`).join("; ")}</li>`).join("") + `</ul>`;
-    const best = runs.map(m => [m, G.reduce((a, g) => a + val(m, g, 1) - val(start, g, 1), 0)]).reduce((a, b) => b[1] > a[1] ? b : a);
-    const drop = runs.filter(m => val(m, "hard", 64) < val(start, "hard", 64) - SM && val(m, "never", 64) < val(start, "never", 64) - SM).length;
-    o += `<p>At k = 1, ${D.models[best[0]]} gains the most. At k = 64, ${drop} of ${runs.length} runs end below ${D.models[start]} on both the hard and never groups: ` +
-         `RL makes the model more reliable on problems it can already solve, but slightly shrinks the set it can solve with many tries, the sharpening pattern of Yue et al. (2025).</p>`;
-  } else {
-    const bin = st.view === "s57" ? "5-7" : "1-2", a = `rl_medium_${bin}`, h = `rl_hard_${bin}`;
-    let mx = 0; G.forEach(g => [1, 64].forEach(k => mx = Math.max(mx, Math.abs(val(a, g, k) - val(h, g, k)))));
-    o = `<h4>Same RL bin ${bin}, different SFT start (${grp})</h4><ul>` +
-        G.map(g => `<li>${g}: pass@1 ${f3(val(a, g, 1))} vs. ${f3(val(h, g, 1))}; pass@64 ${f3(val(a, g, 64))} vs. ${f3(val(h, g, 64))}</li>`).join("") +
-        `</ul><p>(from SFT-medium vs. from SFT-hard). ${mx < 0.05 ? `The starting point matters little (at most ${mx.toFixed(3)} apart), likely because SFT-medium and SFT-hard are already very similar.` : `The two starts differ by up to ${mx.toFixed(3)}.`}</p>`;
-  }
-  el.innerHTML = o;
 }
 
 render();
