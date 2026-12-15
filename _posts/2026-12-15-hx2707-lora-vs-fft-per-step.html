@@ -80,7 +80,7 @@ window.LFR={esc,fmt,ticksLin,nearI,legend,chart,data:name=>window.LFR_DATA(name)
 <p class="gd-box"><b>How to read this report.</b> Sections 1–8 are our midterm report, unchanged: LoRA on the q and v matrices
 only, trained with plain SGD, compared with full fine-tuning in weight space. Section 9 follows up on it. Sections 10–14 are new:
 LoRA on every linear layer with AdamW, Muon and SGD, compared with full fine-tuning step by step in what each step does to the
-model, then eight findings, the methods they inspired, and the limitations. Section 15 is a quiz: predict a graph, then reveal it.
+model, then eight findings, the methods they inspired, and the limitations. Section 15, <i>Guess the Trend</i>, lets you predict a graph, then reveal it.
 The banner at the top follows you as you scroll; open <b>Contents</b> to jump anywhere. Most details sit in grey panels that open
 on click, and every chart shows its values on hover or tap.</p>
 </section>
@@ -472,8 +472,8 @@ batch 16 and 64 (dotted).</p>
 </section>
 <section class="sec ms-sec" id="ms-fs">
 <h2>Function space: the LoRA step against the shadow and SGD steps, measured exactly</h2>
-<p>At each training step t, the LoRA, shadow and SGD steps are applied to W<sub>t</sub> and their effect on the model is measured exactly, on the next batch b<sub>t+1</sub>, which step t has not seen (<code>_nxt</code>), and on the trained batch b<sub>t</sub> (<code>_cur</code>); the "Evaluated on" selector picks one. <b>Every step in this report is at its own method's tuned learning rate</b>: the shadow step at full fine-tuning's best rate (2×10<sup>−6</sup> AdamW, 3×10<sup>−6</sup> Muon, 10<sup>−3</sup> SGD), computed at that rate inside the run, and the SGD step at 10<sup>−3</sup> in every run.</p>
-<p><b>Step sizes, each method at its own best learning rate</b> (last 1000 steps): the LoRA step is larger than the shadow step in weight space, 3.1× for AdamW, 1.8× for Muon and 5.3× for SGD (all layers together). In how much it moves the next-token predictions (ex_logit_ratio_m_sh_nxt, Logit size ratio vs shadow), the LoRA step is about the same size as the shadow step for AdamW (1.0×), about twice as large for Muon (2.1×), and smaller for SGD (0.74×). See the size entries in the menu below.</p>
+<p>At each step t, the LoRA, shadow and SGD steps are each applied to the current weights W<sub>t</sub>, and their effect on the model is measured exactly: on the batch just trained on, b<sub>t</sub> (<code>_cur</code>), and on the next batch b<sub>t+1</sub>, which the step has not seen (<code>_nxt</code>); the "Evaluated on" selector picks which. <b>Each step uses its own method's tuned learning rate</b>: full fine-tuning's best for the shadow step (2×10<sup>−6</sup> AdamW, 3×10<sup>−6</sup> Muon, 10<sup>−3</sup> SGD) and 10<sup>−3</sup> for the SGD step.</p>
+<p><b>Step sizes</b> (last 1000 steps): in weight space LoRA's step is larger than the shadow step, 3.1× for AdamW, 1.8× for Muon and 5.3× for SGD (all layers together). In how much it moves the next-token predictions (<code>ex_logit_ratio_m_sh_nxt</code>), it is about the same size for AdamW (1.0×), about twice as large for Muon (2.1×) and smaller for SGD (0.74×).</p>
 <p id="ms-status">Loading data…</p>
 <div class="desc" id="ms-gDesc"></div>
 <div class="runmenu"></div>
@@ -691,7 +691,7 @@ Promise.all([LFR.data('ms_a'),LFR.data('ms_b')]).then(([JA,JB])=>{
 <h2><span class="pnum">12</span> Findings</h2>
 <p class="lede">Eight results about how LoRA's steps relate to full fine-tuning's, each stated with the prediction it contradicts.
 Most of them were tested by asking a predictor, who saw only the measures' descriptions, to write down what the graph would show
-before anyone looked at it; the <a href="#qz-quiz">quiz</a> at the end lets you do the same. The short version: LoRA and full
+before anyone looked at it; <a href="#qz-quiz">Guess the Trend</a> at the end lets you do the same. The short version: LoRA and full
 fine-tuning see nearly the same gradient throughout training, and how far LoRA's step lands from full fine-tuning's <i>in what the
 model predicts</i>, measured in the first 1 % of training, tells which LoRA run will end best. Weight-space and per-layer comparisons
 often point the other way.</p>
@@ -1498,7 +1498,9 @@ WikiText-103, final validation loss):</p>
 <tr><td>dual init</td><td>2.8584 (+0.003)</td><td>2.8639 (+0.006)</td><td>2.8839 (+0.008)</td></tr>
 <tr><td>full fine-tuning (best learning rate)</td><td>2.8328</td><td>2.8251–2.8301</td><td>2.8835</td></tr>
 </tbody></table>
-<p class="note">Dual init for Muon and SGD was run at one learning rate (the standard LoRA best). One run's final loss varies with
+<p class="note">Dual init was run at three learning rates per optimizer around standard LoRA's best (2.5×10⁻⁵, 5×10⁻⁵ and
+10⁻⁴ for AdamW and Muon; 2×10⁻², 4×10⁻² and 8×10⁻² for SGD, where 8×10⁻² diverged); for every optimizer its best is standard
+LoRA's best learning rate. One run's final loss varies with
 standard deviation 0.0024 over seeds, so differences of 0.001 are noise. Row and column scale was tested only on the q/v plain-SGD
 setting, where a row scale made things worse at every learning rate (midterm, Methods). DoRA, on q/v with plain SGD and tuned learning
 rate and schedule: best 2.8948 against standard LoRA's 2.8963.</p>
@@ -1596,14 +1598,14 @@ final loss is U-shaped in the learning rate, so the metric may be drawing much o
 rate is from its best. Another metric may do better once that is controlled for, for example at a fixed learning rate with other
 changes to the method.</li>
 </ul>
-<p>Many insights are still to be gained. If you want to test your own intuitions, try the <a href="#qz-quiz">quiz</a> below: it
+<p>Many insights are still to be gained. If you want to test your own intuitions, try <a href="#qz-quiz">Guess the Trend</a> below: it
 shows what each graph measures and lets you predict it before revealing it. To explore further, the interactive charts in
 <a href="#ms-metrics">Measures</a> let you pick any metric and any run.</p>
 </section>
 
 
-<section class="sec part" id="qz-quiz" data-short="Quiz">
-<h2><span class="pnum">15</span> Quiz: predict the graph before you see it</h2>
+<section class="sec part" id="qz-quiz" data-short="Guess the Trend">
+<h2><span class="pnum">15</span> Guess the Trend: predict the graph before you see it</h2>
 <p class="lede">Every graph in this report can be turned into a prediction question. Pick one, or let the page pick, read what was
 measured, decide what you think the curves do, then reveal the graph. The list starts with the graphs whose blind predictions (made from
 the descriptions alone, before the graph was drawn) were furthest off, and the random pick favours those too.</p>
@@ -1724,7 +1726,7 @@ const mark=()=>{const y=(parseFloat(ban.style.getPropertyValue('--top'))||0)+ban
     if(el.getBoundingClientRect().top<=y){if(i.lvl===2)cur2=i.id;else cur3=i.id}}
   let part=null;for(const i of items)if(i.lvl===2&&i.short&&i.sec.getBoundingClientRect().top<=y)part=i.id;
   links.forEach(a=>a.classList.toggle('cur',a.closest('.links')?a.dataset.id===part:(a.dataset.id===cur2||a.dataset.id===cur3)));
-  const c=ban.querySelector('.links a.cur');if(c){const L=c.parentElement;if(c.offsetLeft<L.scrollLeft||c.offsetLeft+c.offsetWidth>L.scrollLeft+L.clientWidth)L.scrollLeft=c.offsetLeft-20}};
+  const c=ban.querySelector('.links a.cur');if(c){const L=c.parentElement,cr=c.getBoundingClientRect(),lr=L.getBoundingClientRect();if(cr.left<lr.left||cr.right>lr.right)L.scrollLeft+=cr.left-lr.left-20}};
 const show=()=>{const top=parseFloat(ban.style.getPropertyValue('--top'))||0;ban.classList.toggle('hide',root.getBoundingClientRect().top>top+ban.offsetHeight+4)};
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;mark();show()})},{passive:true});mark();show();
 /* open collapsed ancestors of a link target */
