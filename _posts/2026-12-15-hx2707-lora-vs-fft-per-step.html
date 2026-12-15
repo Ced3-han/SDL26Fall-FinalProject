@@ -16,6 +16,7 @@ authors:
 bibliography: 2026-12-15-hx2707-lora-vs-fft-per-step.bib
 ---
 <script>window.LFR_BASE="{{ '/assets/html/2026-12-15-hx2707-lora-vs-fft-per-step/' | relative_url }}";window.LFR_DATA=n=>fetch(window.LFR_BASE+n+'.json').then(r=>{if(!r.ok)throw new Error(n+': HTTP '+r.status);return r.json()});</script>
+
 {% raw %}
 <style>.lfr{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef1f3);--ink2:light-dark(#5b6266,#9aa5ab);
 --panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#d5dde1,#2a3a42);--grid:light-dark(#e7e7e7,#25343b);--axis:light-dark(#c2c2c2,#43545c);
@@ -75,6 +76,19 @@ function chart(fig,cfg){
 window.LFR={esc,fmt,ticksLin,nearI,legend,chart,data:name=>window.LFR_DATA(name)};
 })();
 </script>
+<section class="sec" id="gd-guide">
+<p class="gd-box"><b>How to read this report.</b> Sections 1–8 are our midterm report, unchanged: LoRA on the q and v matrices
+only, trained with plain SGD, compared with full fine-tuning in weight space. Section 9 follows up on it. Sections 10–14 are new:
+LoRA on every linear layer with AdamW, Muon and SGD, compared with full fine-tuning step by step in what each step does to the
+model, then eight findings, the methods they inspired, and the limitations. Section 15 is a quiz: predict a graph, then reveal it.
+The banner at the top follows you as you scroll; open <b>Contents</b> to jump anywhere. Most details sit in grey panels that open
+on click, and every chart shows its values on hover or tap.</p>
+</section>
+<style>
+#gd-guide .gd-box{max-width:74ch;margin:0;padding:12px 16px;border:1px solid var(--rule);border-radius:8px;background:color-mix(in oklab,var(--panel) 45%,transparent);font-size:15px}
+</style>
+
+
 <style>
 :is(#mt-intro,#mt-per-step,#mt-setup,#mt-metrics,#mt-finding1,#mt-methods,#mt-finding2,#mt-finding3){--s1:light-dark(#2563c9,#6d9bff);--s2:light-dark(#c2610c,#f0974a);--fg:var(--ink);--muted:var(--ink2);--surface:var(--bg)}
 :is(#mt-intro,#mt-per-step,#mt-setup,#mt-metrics,#mt-finding1,#mt-methods,#mt-finding2,#mt-finding3) h2 .mt-num{color:var(--ink2);font-weight:500;margin-right:6px}
