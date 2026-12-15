@@ -82,6 +82,8 @@ toc:
 
 {% include figure.liquid path="assets/img/2026-12-15-jni2003-sam-lora-forgetting/lossLandscapeUpdate.gif" class="img-fluid" caption="After the same LoRA finetuning on Python code, the SAM pretrained model forgets less of its pretraining data than the AdamW pretrained model beacuse its whole update moves along flatter directions of the pretraining loss. Each dot travels from a pretrained model to its finetuned model. The height is the rise in loss on held out web text." %}
 
+All code, result files and the scripts that generate every figure and table are at [github.com/jni2003/lora-sam-forgetting](https://github.com/jni2003/lora-sam-forgetting).
+
 ## Motivation
 
 Watts et al. <d-cite key="watts2026sharpness"></d-cite> showed that models pretrained with Sharpness Aware Minimization (SAM) forget less after full finetuning compared to models pretrained with AdamW.
