@@ -1,7 +1,7 @@
 ---
 layout: distill
 title: How Does Training Data Difficulty Affect SFT and RL?
-description: We examined the effects of training data difficulty on SFT and RL by performing SFT on Qwen3-1.7B-Base on math problems of different difficulties, scored by the base model. We then fine-tuned the SFT checkpoints with GRPO. We found that the variation between difficulties mostly comes from how harder problems tend to have more zero advantage groups and end up learning less, and the RL checkpoints with different difficulties change similar weights. We also found that our SFT checkpoints amplify the correct answers almost the same amount as RL, but SFT discovers more new solutions with small probability that cover up the sharpening.
+description: We examined the effects of training data difficulty on SFT and RL by performing SFT on Qwen3-1.7B-Base on math problems of different difficulties, then fine-tuning the SFT checkpoints with GRPO. We then analyzed the pass@k scores, output distribution, and weights of the checkpoints trained.
 date: 2026-12-15
 future: true
 htmlwidgets: true
