@@ -1180,6 +1180,15 @@ text uses heavily count for almost everything.</li>
 <p>Both are the median over the 196 adapted matrices, with full fine-tuning's step taken at the same point (the shadow step). A
 step can score well on one grade and badly on the other: it can match full fine-tuning on the few heavily used input directions
 while matching it hardly at all elsewhere.</p>
+<p id="wf-rp"><b>The control: a random piece of full fine-tuning's step</b> (<code>out_cos_rp_sh</code>). LoRA's change is
+ΔW = B·A. Each of A's 8 rows is a direction in the layer's input space, and ΔW responds only to the part of an input along those
+8 directions; B decides what the layer outputs for each. The random piece replaces A with random directions and gives it the best
+possible B. For each weight matrix, at every step, draw a fresh random Gaussian matrix of size (input width × 8) and orthonormalize
+its columns, giving Q; the random piece is ΔW<sub>rp</sub> = ΔW<sub>full</sub>·Q·Qᵀ, the part of full fine-tuning's step that acts on
+those 8 directions (a LoRA step with A = Qᵀ and B = ΔW<sub>full</sub>·Q). It is scored exactly like LoRA: the cosine of
+X·ΔW<sub>rp</sub>ᵀ with X·ΔW<sub>full</sub>ᵀ on the same batch, median over the 196 matrices. It is the agreement a rank-8 adapter
+reaches by chance, so LoRA's lead over it is what LoRA's learned directions add; and if full fine-tuning's step became harder for
+any 8 directions to capture, the random piece would fall too. In rank-64 runs it has 64 directions.</p>
 
 <div class="grid2">
 <figure class="qz" data-qz-rank="9" data-qz-title="Over training, do LoRA's weight agreement and output agreement with full fine-tuning rise or fall?"
@@ -1481,7 +1490,8 @@ batch just trained on; dashed: the next batch; dotted: a random rank-8 piece of 
 
 <p><b>The measure.</b> The Fisher cosine compares the two steps' exact changes to the logits, with each token's change weighted by
 its predicted probability, so it measures how alike the two changes to the predicted distribution are (1 = the same up to scale).
-The random piece is full fine-tuning's step projected onto 8 random input directions per matrix, drawn fresh at every step.</p>
+The random piece is full fine-tuning's step projected onto 8 random input directions per matrix, drawn fresh at every step
+(defined in <a href="#wf-rp">finding 4</a>).</p>
 
 <p class="why"><b>Why it matters.</b> Whether LoRA looks like it drifts from full fine-tuning depends on where it is measured: only
 held-out text shows the drift, so agreement should be measured there. The random piece likely scores so high on the trained
