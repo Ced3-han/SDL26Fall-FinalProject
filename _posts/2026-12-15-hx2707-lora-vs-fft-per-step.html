@@ -270,7 +270,7 @@ on click, and every chart shows its values on hover or tap.</p>
 </section>
 
 
-<section class="sec" id="pr-product">
+<section class="sec" id="pr-product" data-short="Follow-up">
 <h2><span class="pr-num">9</span> After the midterm: full fine-tuning's update is a product, not a sum</h2>
 <p>The midterm compared the methods at one learning rate. Tuning each method's own learning rate changed the picture, and
 explained why the row and column fixes of Section 6 cannot fully succeed.</p>
@@ -419,6 +419,13 @@ SGD on q and v; SmolLM2-360M only with AdamW.</p>
 
 <section class="sec part ms-sec" id="ms-metrics" data-short="Measures">
 <h2><span class="pnum">11</span> Measures: what we record at every step</h2>
+<p class="lede">At every one of the 10,000 training steps we take LoRA's step and compute three reference steps from the
+same weights: <b>full fine-tuning's step</b> (the shadow step, never applied), a <b>plain gradient step</b> (SGD at 10<sup>−3</sup>), and a
+<b>random rank-8 piece</b> of full fine-tuning's step as a chance baseline. Each step is measured three ways: what it does to the
+whole model's outputs (exactly, on the batch just trained on and on the next, unseen batch), what it does to each layer's output,
+and what it is as a weight matrix. The charts below show any of these measures for any run; the findings that follow are read off
+them. Menu entries start with the measure's name in the code, followed by its meaning in words.</p>
+<details class="panel"><summary>The full list of measures and their names in the code</summary>
 <p>Most metrics exist in up to three versions that differ only in the data they are evaluated on, so each is listed once
 here: on the trained batch b<sub>t</sub> (<code>_cur</code>), on the next, unseen batch b<sub>t+1</sub> (<code>_nxt</code>;
 the "Evaluated on" selector picks between the two), and on the 64 validation sequences at the 15 checkpoints
@@ -459,6 +466,7 @@ and its raw terms</li>
 cosine between the runs, each gradient against step 0, kernel alignment, weight change, and the shadow step against the
 full fine-tuning step on the same data</li>
 </ol>
+</details>
 <p class="note">Runs: AdamW, Muon and SGD at their best learning rate (solid lines), nine off-optimum learning rates, and
 batch 16 and 64 (dotted).</p>
 </section>
@@ -944,7 +952,7 @@ between them.</p>
 <tr><td>rank 128, Muon</td><td>6.25e-6 … 5e-5</td><td>1.25e-5</td><td>1.25e-5 ✓</td><td>0.071</td></tr>
 <tr><td>rank 128, SGD</td><td>1e-2, 2e-2, 4e-2</td><td>2e-2</td><td>1e-2 ✗ (+0.0026)</td><td>0.026</td></tr>
 </tbody></table>
-<p class="note">The rank sweeps' first 200 of 10,000 steps were rerun with the monitor; their final loss is from the original
+<p class="note">The rank sweeps' first 200 of 10,000 steps were rerun with the per-step measurements on; their final loss is from the original
 runs. Sweeps with fewer than three learning rates (dual init with Muon and SGD) are left out.</p>
 </details>
 
@@ -1574,9 +1582,9 @@ optimizers, and Muon's per-layer growth does not reach function space (finding 5
 <p>Compared step by step from the same point, LoRA and full fine-tuning keep seeing almost the same gradient, and the difference
 that matters is where LoRA's step lands in what the model predicts. Measured over the first 1 % of training, that distance picks
 LoRA's best learning rate in 15 of 19 sweeps. Weight-space and per-layer comparisons, the usual lens, can move the opposite way,
-and none of the architectures or training rules we built from them closed the gap to full fine-tuning.</p>
+and none of the architectures or training rules we built from these measurements closed the gap to full fine-tuning.</p>
 <ul>
-<li><b>Not all the metrics have been explored.</b> The monitor logs several hundred per-step quantities; this report follows only
+<li><b>Not all the metrics have been explored.</b> Each run logs several hundred per-step quantities; this report follows only
 those that produced a clear pattern.</li>
 <li><b>The patterns need more kinds of runs.</b> They rest on a few types of LoRA (standard, column-scaled, dual-init) in a few
 settings, mostly learning-rate and batch-size sweeps on one model and one dataset. Other architectures, models and tasks should be
