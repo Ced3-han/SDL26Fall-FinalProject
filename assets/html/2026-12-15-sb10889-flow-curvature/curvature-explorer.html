@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is path geometry related to sample quality?</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font: 14px/1.45 system-ui, sans-serif; color: #17243b; background: #f7f9fc; }
+    .card { max-width: 860px; margin: auto; padding: 18px; background: white; border: 1px solid #dce4ef; border-radius: 12px; }
+    h2 { margin: 0 0 4px; font-size: 19px; }
+    p { margin: 5px 0 12px; color: #43536b; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 14px 0; }
+    label { display: grid; gap: 3px; font-size: 12px; font-weight: 650; color: #36445a; }
+    select { min-width: 112px; padding: 6px; border: 1px solid #9aaac0; border-radius: 5px; background: white; color: #17243b; font: inherit; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .chart { width: 100%; display: block; overflow: visible; }
+    .grid { stroke: #e4eaf2; stroke-width: 1; }
+    .axis { stroke: #738399; stroke-width: 1; }
+    .tick { fill: #506078; font-size: 12px; }
+    .axis-label { fill: #26364c; font-size: 13px; font-weight: 600; }
+    circle.point { transition: cy 650ms ease, opacity 200ms; cursor: pointer; }
+    circle.point:focus { outline: none; stroke: #17243b; stroke-width: 3; }
+    .details { min-height: 48px; margin-top: 5px; padding: 8px 10px; background: #f1f5fb; border-radius: 6px; color: #26364c; }
+    .note { margin: 10px 0 0; font-size: 12px; }
+    #error { color: #a20d20; font-weight: 650; }
+    @media (prefers-reduced-motion: reduce) { circle.point { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h2>Is path geometry related to sample quality?</h2>
+    <p>Switch measurement space to move the same checkpoints. Lower FID and lower bending are toward the lower left.</p>
+    <div class="controls">
+      <label>Measurement space
+        <select id="space"><option value="native">Native</option><option value="pixel">Pixel</option></select>
+      </label>
+      <label>Representation
+        <select id="representation"><option value="all">All</option><option value="dinov2">DINOv2</option><option value="sd_vae">SD-VAE</option><option value="siglip2">SigLIP2</option><option value="pixels">Pixels</option></select>
+      </label>
+      <label>Coupling
+        <select id="coupling"><option value="all">All</option><option value="independent">Independent</option><option value="ot">Optimal transport</option></select>
+      </label>
+      <label>Seed
+        <select id="seed"><option value="all">All</option><option value="42">42</option><option value="43">43</option></select>
+      </label>
+    </div>
+    <div class="legend" aria-label="Representation legend">
+      <span><i class="swatch" style="background:#0072b2"></i>DINOv2</span>
+      <span><i class="swatch" style="background:#009e73"></i>SD-VAE</span>
+      <span><i class="swatch" style="background:#cc79a7"></i>SigLIP2</span>
+      <span><i class="swatch" style="background:#d55e00"></i>Pixels</span>
+      <span>Filled: 1,000 updates &nbsp; Hollow: 5,000 updates</span>
+    </div>
+    <svg id="chart" class="chart" viewBox="0 0 760 330" role="img" aria-label="Scatterplot of validation FID versus normalized bending on a logarithmic vertical scale"></svg>
+    <div id="details" class="details" role="status" aria-live="polite">Hover, tap, or focus a point for checkpoint details.</div>
+    <p class="note">Each point is a checkpoint; bending is the median across 8, 16, and 32 measurement steps. The logarithmic vertical scale and both axis ranges stay fixed when switching spaces.</p>
+    <p id="error" role="alert"></p>
+  </main>
+  <script>
+    const svg = document.getElementById("chart");
+    const details = document.getElementById("details");
+    const controls = Object.fromEntries(["space", "representation", "coupling", "seed"].map(id => [id, document.getElementById(id)]));
+    const colors = {dinov2: "#0072b2", sd_vae: "#009e73", siglip2: "#cc79a7", pixels: "#d55e00"};
+    const names = {dinov2: "DINOv2", sd_vae: "SD-VAE", siglip2: "SigLIP2", pixels: "Pixels"};
+    const ns = "http://www.w3.org/2000/svg";
+    const left = 72, right = 730, chartTop = 18, chartBottom = 278;
+    const x = value => left + (value - 200) / 200 * (right - left);
+    const y = value => chartBottom - (Math.log10(value) + 0.1) / 2.8 * (chartBottom - chartTop);
+    function element(tag, attributes, text) {
+      const el = document.createElementNS(ns, tag);
+      Object.entries(attributes).forEach(([key, value]) => el.setAttribute(key, value));
+      if (text !== undefined) el.textContent = text;
+      svg.appendChild(el);
+      return el;
+    }
+    [200, 250, 300, 350, 400].forEach(value => {
+      element("line", {x1: x(value), x2: x(value), y1: chartTop, y2: chartBottom, class: "grid"});
+      element("text", {x: x(value), y: chartBottom + 20, "text-anchor": "middle", class: "tick"}, value);
+    });
+    [1, 10, 100].forEach(value => {
+      element("line", {x1: left, x2: right, y1: y(value), y2: y(value), class: "grid"});
+      element("text", {x: left - 10, y: y(value) + 4, "text-anchor": "end", class: "tick"}, value);
+    });
+    element("line", {x1: left, x2: right, y1: chartBottom, y2: chartBottom, class: "axis"});
+    element("line", {x1: left, x2: left, y1: chartTop, y2: chartBottom, class: "axis"});
+    element("text", {x: (left + right) / 2, y: 322, "text-anchor": "middle", class: "axis-label"}, "Validation FID (lower is better)");
+    element("text", {x: 17, y: (chartTop + chartBottom) / 2, transform: `rotate(-90 17 ${(chartTop + chartBottom) / 2})`, "text-anchor": "middle", class: "axis-label"}, "Normalized bending (log scale)");
+
+    fetch("trajectory-data.json")
+      .then(response => {
+        if (!response.ok) throw new Error(`Data request failed (${response.status})`);
+        return response.json();
+      })
+      .then(data => {
+        const points = data.map(row => {
+          const point = element("circle", {
+            cx: x(row.fid), cy: y(row.native), r: 7, class: "point",
+            fill: row.update === 1000 ? colors[row.representation] : "white",
+            stroke: colors[row.representation], "stroke-width": 2.5, tabindex: 0, role: "img"
+          });
+          function describe() {
+            const space = controls.space.value;
+            details.textContent = `${names[row.representation]} · ${row.coupling === "ot" ? "Optimal transport" : "Independent"} · seed ${row.seed} · ${row.update.toLocaleString()} updates · FID ${row.fid.toFixed(2)} · ${space === "native" ? "native" : "pixel"} bending ${row[space].toFixed(3)}`;
+          }
+          point.addEventListener("mouseenter", describe);
+          point.addEventListener("focus", describe);
+          point.addEventListener("click", describe);
+          return {row, point};
+        });
+        function render() {
+          let visible = 0;
+          points.forEach(({row, point}) => {
+            const show = ["representation", "coupling", "seed"].every(key => controls[key].value === "all" || String(row[key]) === controls[key].value);
+            point.style.display = show ? "" : "none";
+            if (show) visible++;
+            point.setAttribute("cy", y(row[controls.space.value]));
+            point.setAttribute("aria-label", `${names[row.representation]}, ${row.coupling === "ot" ? "optimal transport" : "independent"}, seed ${row.seed}, ${row.update} updates, FID ${row.fid.toFixed(2)}, ${controls.space.value} bending ${row[controls.space.value].toFixed(3)}`);
+          });
+          details.textContent = `${visible} checkpoints shown. Hover, tap, or focus a point for details.`;
+        }
+        Object.values(controls).forEach(control => control.addEventListener("change", render));
+        render();
+      })
+      .catch(error => {
+        document.getElementById("error").textContent = `Unable to load checkpoint data: ${error.message}`;
+        details.textContent = "The chart is unavailable.";
+      });
+  </script>
+</body>
+</html>
