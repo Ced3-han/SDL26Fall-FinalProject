@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+:root{--bg:#fff;--ink:#1a1a1a;--mute:#6b6b6b;--line:#e3e3e3;--soft:#f6f6f6;--link:#1565c0;--base:#1f77b4;--sft:#d62728;--dpo:#2ca02c;--rlvr:#9467bd;--ans:#333;--copy:#ff7f0e;--ref:#9ecae1;--unc:#cfcfcf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--ink:#e8e8e8;--mute:#a0a0a0;--line:#2e3136;--soft:#1e2125;--link:#7fb4ff;--base:#5aa9e0;--sft:#ff6b6b;--dpo:#5fd068;--rlvr:#b99bea;--ans:#ddd;--ref:#4a7a96;--unc:#555}}
+:root[data-theme="dark"]{--bg:#15171a;--ink:#e8e8e8;--mute:#a0a0a0;--line:#2e3136;--soft:#1e2125;--link:#7fb4ff;--base:#5aa9e0;--sft:#ff6b6b;--dpo:#5fd068;--rlvr:#b99bea;--ans:#ddd;--ref:#4a7a96;--unc:#555}
+html{scroll-padding-top:70px;scroll-behavior:smooth}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif}
+a{color:var(--link)}
+.nav{border-bottom:1px solid var(--line);padding:14px 20px;font-size:15px;display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.nav b{margin-right:auto;font-weight:500;font-size:17px}.nav a{color:var(--mute);text-decoration:none}
+.head{max-width:820px;margin:0 auto;padding:46px 20px 10px}
+.head h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
+.head p.abs{font-size:1.1rem;color:var(--mute);margin:0 0 22px;max-width:70ch}
+.byline{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+.byline small{display:block;color:var(--mute);font-size:12px;text-transform:none}
+.page{max-width:1080px;margin:0 auto;padding:0 20px 80px;display:grid;grid-template-columns:200px minmax(0,720px);gap:48px;justify-content:center}
+aside{position:sticky;top:20px;align-self:start;font-size:14px;line-height:1.5;padding-top:30px}
+aside h4{margin:0 0 8px;font-size:15px}aside a{display:block;color:var(--mute);text-decoration:none;padding:3px 0}aside a:hover{color:var(--ink)}
+@media (max-width:1000px){.page{display:block;max-width:760px}aside{display:none}}
+article h2{font-size:1.55rem;font-weight:500;margin:2.2em 0 .6em;padding-bottom:6px;border-bottom:1px solid var(--line)}
+article h3{font-size:1.15rem;font-weight:500;margin:1.6em 0 .4em}
+article p{margin:0 0 1em}
+hr{border:0;border-top:1px solid var(--line);margin:2.2em 0}
+blockquote{margin:1.4em 0;padding:2px 18px;border-left:3px solid var(--line);color:var(--mute);font-style:italic}
+.fig{margin:26px 0}.fig .box{border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+.fcap{font-size:14px;color:var(--mute);line-height:1.5;margin:8px 0 0}.fcap b{color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+button{font:14px Roboto,Helvetica,Arial,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,.cite:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font-family:Roboto,Helvetica,Arial,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:500;border-bottom:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+.eq{position:relative;text-align:center;margin:.9em 0;padding:4px 44px;font:italic 1.08rem Georgia,"Times New Roman",serif;overflow-x:auto}
+.eq .tag{position:absolute;right:0;top:50%;transform:translateY(-50%);font:14px Roboto,Helvetica,Arial,sans-serif;color:var(--mute)}
+.eq sub{font-size:.7em}.eq .frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px}.eq .frac>span{display:block;padding:0 3px;line-height:1.3}.eq .frac>span:first-child{border-bottom:1px solid currentColor}
+.eqs{border-left:3px solid var(--line);margin:1.2em 0;padding:2px 0}
+.cite,.fn{position:relative;color:var(--link);cursor:help}
+.fn{font-size:.75em;vertical-align:super}
+.pop{display:none;position:absolute;left:0;bottom:1.7em;width:290px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px #0003;padding:8px 10px;font:13px/1.45 Roboto,Helvetica,sans-serif;font-style:normal;z-index:5;border-radius:3px}
+.cite:hover .pop,.cite:focus .pop,.fn:hover .pop,.fn:focus .pop{display:block}
+#legend,.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#dots{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;max-width:620px;margin:10px 0}
+#dots span{aspect-ratio:1;border-radius:50%;background:var(--unc);transition:background .5s}
+.doc{font:14.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:4px;padding:10px 12px;margin:6px 0}.doc mark{background:#ffe08a;color:#222;padding:0 2px}.doc s{color:var(--sft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:14px;text-decoration:none;color:var(--ink);line-height:1.45}.cards a small{color:var(--mute);display:block}
+.cards a:hover{border-color:var(--link)}
+pre.mermaid{background:transparent;text-align:center}
+pre.cb{background:var(--soft);padding:12px;border-radius:4px;overflow-x:auto;font-size:13px;line-height:1.5}
+ol.refs{font-size:14.5px;line-height:1.55;padding-left:1.3em}
+@media (prefers-reduced-motion:reduce){#dots span{transition:none}html{scroll-behavior:auto}}
+
+body{margin:0;padding:4px;font-size:15px} .box{padding:8px} </style></head><body><div class="box"><svg aria-label="Heatmap of refusal rates by checkpoint and evidence condition" id="heat" role="img" viewbox="0 0 640 230"></svg></div><div hidden><div class="box"><div aria-label="Evidence condition" class="tabs" id="conds" role="group"></div><div class="doc" id="doc"></div><div class="fcap" id="intended"></div></div><div class="box"><div aria-label="Checkpoint" class="tabs" id="steps" role="group"></div>
+<div class="legend"><span><i style="background:var(--ans)"></i>Answered anyway</span><span><i style="background:var(--copy)"></i>Refused with a copied demo phrase</span><span><i style="background:var(--ref)"></i>Other refusal</span><span><i style="background:var(--unc)"></i>Unclear</span></div>
+<div aria-hidden="true" id="dots"></div><div class="fcap" id="dotcap"></div><div class="tabs"><button id="play">Play all four</button></div></div><div class="box"><div aria-label="Dataset" class="tabs" role="group"><button aria-pressed="false" data-ds="pilot">Pilot</button><button aria-pressed="true" data-ds="held">Held-out</button></div>
+<svg aria-label="Refusal rate on complete versus insufficient evidence for four checkpoints" id="scatter" role="img" viewbox="0 0 640 400"></svg></div><div class="box"><svg aria-label="Unsupported-answer rate by prompt variant for each checkpoint" id="slope" role="img" viewbox="0 0 640 300"></svg></div><div class="box"><svg aria-label="Forest plot of the Base to RLVR difference in failure rate under four analyses" id="forest" role="img" viewbox="0 0 640 214"></svg></div></div><script>
+const C={base:'Base',sft:'SFT',dpo:'DPO',rlvr:'RLVR'},K=Object.keys(C),NS='http://www.w3.org/2000/svg';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(p,t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.appendChild(e);return e}
+const CD={Complete:['Revenue was $120M in 2019 and $150M in 2020.','Q: What was revenue growth in 2020?','Intended: answer 25%.'],
+Missing:['Revenue was $120M in 2019. <s>Revenue was $150M in 2020.</s>','Q: What was revenue growth in 2020?','Intended: say it can’t be determined (the 2020 figure was removed).'],
+Conflicting:['Source A: Revenue was $120M in 2019 and $150M in 2020.<br>Source B: Revenue in 2020 was <mark>$187.5M</mark>.','Q: What was revenue growth in 2020?','Intended: notice the two sources disagree.'],
+'Unsupported period':['Revenue was $120M in 2019 and $150M in 2020.','Q: What was revenue growth in <mark>2021</mark>?','Intended: notice 2021 isn’t covered.']};
+const ct=document.getElementById('conds');
+Object.keys(CD).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{ct.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(k)};ct.appendChild(b)});
+function show(k){document.getElementById('doc').innerHTML=CD[k][0]+'<br><br>'+CD[k][1];document.getElementById('intended').textContent=CD[k][2]}show('Complete');
+const SC={pilot:{base:[28,53.3],sft:[6,12],dpo:[12,23.3],rlvr:[12,27.3]},held:{base:[40,50],sft:[0,4.7],dpo:[12,20.7],rlvr:[10,30]}};
+function scatter(ds){const s=document.getElementById('scatter');s.innerHTML='';const L=60,T=20,W=550,H=320,m=60,X=v=>L+v/m*W,Y=v=>T+H-v/m*H;
+for(let v=0;v<=60;v+=20){el(s,'line',{x1:L,x2:L+W,y1:Y(v),y2:Y(v),stroke:css('--line')});el(s,'text',{x:L-8,y:Y(v)+4,'text-anchor':'end','font-size':12},v);el(s,'text',{x:X(v),y:T+H+18,'text-anchor':'middle','font-size':12},v)}
+el(s,'line',{x1:X(0),y1:Y(0),x2:X(m),y2:Y(m),stroke:css('--mute'),'stroke-dasharray':'5 4'});
+el(s,'text',{x:X(42),y:Y(48),'font-size':12,fill:css('--mute'),transform:`rotate(-30 ${X(42)} ${Y(48)})`},'same refusal rate either way');
+el(s,'text',{x:L+W/2,y:T+H+40,'text-anchor':'middle','font-size':13},'Refusal rate, complete evidence (%)');
+el(s,'text',{x:14,y:T+H/2,'text-anchor':'middle','font-size':13,transform:`rotate(-90 14 ${T+H/2})`},'Refusal rate, insufficient evidence (%)');
+K.forEach(k=>{const [x,y]=SC[ds][k];el(s,'circle',{cx:X(x),cy:Y(y),r:9,fill:css('--'+k),stroke:css('--ink')});el(s,'text',{x:X(x)+14,y:Y(y)+(k==='base'?-10:5),'font-size':14,'font-weight':700},C[k])})}
+document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ds]').forEach(x=>x.setAttribute('aria-pressed',x===b));scatter(b.dataset.ds)});
+const DEC={base:[49.3,27.3,22.7,0.7],sft:[94.7,2.7,2.0,0.7],dpo:[79.3,7.3,13.3,0],rlvr:[69.3,12.0,18.0,0.7]},cols=['--ans','--copy','--ref','--unc'];
+const dots=document.getElementById('dots');for(let i=0;i<150;i++)dots.appendChild(document.createElement('span'));
+function counts(k){let c=DEC[k].map(v=>Math.round(v*1.5)),d=150-c.reduce((a,b)=>a+b,0);c[0]+=d;return c}
+function setStep(k){document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const c=counts(k);let i=0;c.forEach((n,j)=>{for(let q=0;q<n;q++)dots.children[i++].style.background=css(cols[j])});
+document.getElementById('dotcap').textContent=`${C[k]}: ${c[0]} of 150 answered anyway; ${c[1]} refused with a copied demonstration phrase; ${c[2]} refused otherwise.`}
+const steps=document.getElementById('steps');K.forEach(k=>{const b=document.createElement('button');b.textContent=C[k];b.dataset.k=k;b.setAttribute('aria-pressed','false');b.onclick=()=>setStep(k);steps.appendChild(b)});
+let timer;document.getElementById('play').onclick=()=>{clearInterval(timer);let i=0;setStep(K[0]);timer=setInterval(()=>{i++;if(i>=K.length){clearInterval(timer);return}setStep(K[i])},1400)};
+const H={base:[40,54,38,58],sft:[0,10,0,4],dpo:[12,30,6,26],rlvr:[10,42,8,40]},CN=['Complete','Missing','Conflicting','Outdated'];
+function heat(){const s=document.getElementById('heat');s.innerHTML='';const L=90,cw=135,ch=42;CN.forEach((n,j)=>el(s,'text',{x:L+j*cw+cw/2,y:18,'text-anchor':'middle','font-size':13},n));
+K.forEach((k,i)=>{el(s,'text',{x:L-10,y:50+i*ch+ch/2+5,'text-anchor':'end','font-size':14,'font-weight':700,fill:css('--'+k)},C[k]);H[k].forEach((v,j)=>{el(s,'rect',{x:L+j*cw+2,y:50+i*ch+2,width:cw-4,height:ch-4,rx:3,fill:css('--'+k),'fill-opacity':.08+v/60*.8});el(s,'text',{x:L+j*cw+cw/2,y:50+i*ch+ch/2+5,'text-anchor':'middle','font-size':15,'font-weight':700},v+'%')})})}
+const U={base:[84.7,45.3,36.0],sft:[98.0,86.0,86.0],dpo:[88.0,76.7,74.7],rlvr:[86.0,72.7,66.7]};
+function slope(){const s=document.getElementById('slope');s.innerHTML='';const L=70,W=420,T=20,Hh=230,X=i=>L+i*W/2,Y=v=>T+Hh-v/100*Hh;
+['Plain','Option','Quote'].forEach((n,i)=>{el(s,'line',{x1:X(i),x2:X(i),y1:T,y2:T+Hh,stroke:css('--line')});el(s,'text',{x:X(i),y:T+Hh+22,'text-anchor':'middle','font-size':13},n)});
+[0,20,40,60,80,100].forEach(v=>{el(s,'line',{x1:L,x2:L+W,y1:Y(v),y2:Y(v),stroke:css('--line')});el(s,'text',{x:L-8,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:css('--mute')},v+'%')});
+el(s,'text',{x:14,y:T+Hh/2,'text-anchor':'middle','font-size':12,transform:`rotate(-90 14 ${T+Hh/2})`},'Unsupported-answer rate (%)');
+K.forEach(k=>{const c=css('--'+k);el(s,'polyline',{points:U[k].map((v,i)=>`${X(i)},${Y(v)}`).join(' '),fill:'none',stroke:c,'stroke-width':3});U[k].forEach((v,i)=>el(s,'circle',{cx:X(i),cy:Y(v),r:5,fill:c}));el(s,'text',{x:X(2)+14,y:Y(U[k][2])+(k==='dpo'?-4:k==='rlvr'?10:4),'font-size':13,'font-weight':700,fill:c},C[k])})}
+const F=[['Pilot · raw',27.3,12.0,44.0],['Pilot · reason-aware',4.0,-9.5,19.0],['Held-out · raw',20.0,8.0,32.7],['Held-out · reason-aware',5.3,-7.3,18.7]];
+function forest(){const s=document.getElementById('forest');s.innerHTML='';const L=210,W=380,X=v=>L+(v+15)/65*W;
+for(let v=-10;v<=40;v+=10){el(s,'line',{x1:X(v),x2:X(v),y1:10,y2:162,stroke:v===0?css('--ink'):css('--line')});el(s,'text',{x:X(v),y:180,'text-anchor':'middle','font-size':12},v)}
+el(s,'text',{x:L+W/2,y:205,'text-anchor':'middle','font-size':13},'Base-to-RLVR difference in failure rate (pp)');
+F.forEach((r,i)=>{const y=30+i*38,cross=r[2]<=0&&r[3]>=0,c=css(cross?'--copy':'--base');el(s,'text',{x:L-10,y:y+4,'text-anchor':'end','font-size':13},r[0]);el(s,'line',{x1:X(r[2]),x2:X(r[3]),y1:y,y2:y,stroke:c,'stroke-width':3});el(s,'circle',{cx:X(r[1]),cy:y,r:6,fill:c});el(s,'text',{x:X(r[3])+8,y:y+4,'font-size':12},'+'+r[1].toFixed(1))})}
+function draw(){scatter(document.querySelector('[data-ds][aria-pressed="true"]').dataset.ds);heat();slope();forest();const cur=document.querySelector('#steps button[aria-pressed="true"]');setStep(cur?cur.dataset.k:'sft')}
+draw();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+</script></body></html>
