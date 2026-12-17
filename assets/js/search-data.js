@@ -30,7 +30,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/SDL26Fall-FinalProject/submitting/";
           },
-        },{id: "post-demo-pr-2-understanding-attention-sinks-in-streaming-transformers",
+        },{id: "post-spectral-gates-fine-tuning-by-attenuation",
+        
+          title: "Spectral Gates: Fine-Tuning by Attenuation",
+        
+        description: "Can we improve a language model simply by weakening parts of its weight matrices? I explore two ways to learn which singular directions to attenuate through gradient descent. Across eight tasks and three model sizes, the better of these approaches recovers 96.4% of the average performance improvement achieved by rank-1 LoRA using roughly a quarter of the trainable parameters, but leads to greater forgetting.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/SDL26Fall-FinalProject/blog/2026/sdk9751-spectral-gates/";
+          
+        },
+      },{id: "post-demo-pr-2-understanding-attention-sinks-in-streaming-transformers",
         
           title: "Demo PR #2: Understanding Attention Sinks in Streaming Transformers",
         
