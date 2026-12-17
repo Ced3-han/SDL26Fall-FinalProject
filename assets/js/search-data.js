@@ -228,28 +228,6 @@ ninja.data = [{
             window.location.href = "/SDL26Fall-FinalProject/blog/2026/hc4569-edited-cot/";
           
         },
-      },{id: "post-demo-pr-2-understanding-attention-sinks-in-streaming-transformers",
-        
-          title: "Demo PR #2: Understanding Attention Sinks in Streaming Transformers",
-        
-        description: "A second simulated student submission prepared on an unmerged branch so TAs can test the live GitHub Pull Request validation and merge-to-deploy workflow end to end.",
-        section: "Posts",
-        handler: () => {
-          
-            window.location.href = "/SDL26Fall-FinalProject/blog/2026/group02-attention-sink/";
-          
-        },
-      },{id: "post-demo-submission-empirical-scaling-laws-under-limited-compute-budgets",
-        
-          title: "Demo Submission: Empirical Scaling Laws Under Limited Compute Budgets",
-        
-        description: "A demonstration final project blog post for SDL26Fall illustrating the ICLR 2026 Blogposts (Distill) format, including equations, static figures, interactive HTML charts, BibTeX citations, footnotes, code blocks, and Mermaid diagrams.",
-        section: "Posts",
-        handler: () => {
-          
-            window.location.href = "/SDL26Fall-FinalProject/blog/2026/group01-demo-scaling-laws/";
-          
-        },
       },{id: "post-which-notion-of-complexity-governs-shortcut-learning",
         
           title: "Which Notion of Complexity Governs Shortcut Learning?",
