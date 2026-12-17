@@ -41,6 +41,17 @@ ninja.data = [{
             window.location.href = "/SDL26Fall-FinalProject/blog/2026/yz10683-depthwise-refinement/";
           
         },
+      },{id: "post-can-a-world-model-be-extracted-from-a-pretrained-vlm",
+        
+          title: "Can a World Model Be Extracted from a Pretrained VLM?",
+        
+        description: "Probing Qwen3.5-9B for predictions of action outcomes.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/SDL26Fall-FinalProject/blog/2026/ys4907-world-model/";
+          
+        },
       },{id: "post-skill-or-shortcut-what-dpo-teaches-a-video-model",
         
           title: "Skill or Shortcut? What DPO Teaches a Video Model",
