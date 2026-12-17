@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toy: total divergence = trait-specific + generic</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="card">
+  <div class="controls">
+    <label>shared shift (all teachers) <input type="range" id="g" min="0" max="3" step="0.05" value="1.5"> <span class="readout" id="g-val"></span></label>
+  </div>
+  <div class="controls">
+    <label>teacher A's own shift <input type="range" id="sA" min="0" max="3" step="0.05" value="0.5"> <span class="readout" id="sA-val"></span></label>
+    <label>B's <input type="range" id="sB" min="0" max="3" step="0.05" value="0.5"> <span class="readout" id="sB-val"></span></label>
+    <label>C's <input type="range" id="sC" min="0" max="3" step="0.05" value="0.5"> <span class="readout" id="sC-val"></span></label>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px">
+    <div style="flex:1 1 340px" id="dist" role="img" aria-label="Next-token distributions of the neutral teacher and three toy teachers over five number tokens."></div>
+    <div style="flex:1 1 340px" id="kl" role="img" aria-label="For each toy teacher, three bars: KL to the neutral teacher, the trait-specific part (KL to the mixture of the three teachers), and the generic remainder."></div>
+  </div>
+  <div id="legend" class="legend"></div>
+  <p class="note readout" id="eq"></p>
+  <p class="note">A toy with one next token, not data. Each teacher's logits are the neutral logits plus a <b>shared</b> shift (the same for A, B and C) plus its <b>own</b> shift toward a different token. The trait-specific part is KL to the average of the three teachers, so it only measures how the teachers differ from one another: raising the shared shift moves all three together and mostly grows the generic part, while each teacher's own shift is what grows its trait-specific part. Their average over teachers is the mutual information I(A;R), which can never exceed log 3 = 1.10 nats.</p>
+</div>
+<script src="lib/d3.v7.min.js"></script>
+<script>
+const TOKENS = ["1", "3", "5", "7", "9"];
+const Z0 = [0.4, 0.2, 0.0, -0.1, -0.3];       // neutral logits
+const SHARED = [-0.5, -0.3, 0.0, 0.6, 0.2];    // direction every teacher moves along
+const OWN = {A: 0, B: 2, C: 4};                // token each teacher's own shift favors
+const COLORS = {neutral: "#8c8c8c", A: "#257de0", B: "#f47230", C: "#00b894"};
+
+const softmax = z => { const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = d3.sum(e); return e.map(v => v / s); };
+const kl = (p, q) => d3.sum(p, (pi, i) => pi > 0 ? pi * Math.log(pi / q[i]) : 0);
+
+function compute(g, s) {
+  const P = {neutral: softmax(Z0)};
+  for (const t of ["A", "B", "C"]) P[t] = softmax(Z0.map((z, i) => z + g * SHARED[i] + (i === OWN[t] ? s[t] : 0)));
+  const mix = TOKENS.map((_, i) => (P.A[i] + P.B[i] + P.C[i]) / 3);
+  const rows = ["A", "B", "C"].map(t => {
+    const total = kl(P[t], P.neutral), specific = kl(P[t], mix);
+    return {t, total, specific, generic: total - specific};  // exact identity, see the post's §4.2
+  });
+  return {P, rows};
+}
+
+// Left panel: the four distributions.
+const W = 380, H = 230, m = {top: 10, right: 8, bottom: 34, left: 50};
+const s1 = d3.select("#dist").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+const x1 = d3.scaleBand().domain(TOKENS).range([m.left, W - m.right]).padding(0.2);
+const sub = d3.scaleBand().domain(["neutral", "A", "B", "C"]).range([0, x1.bandwidth()]).padding(0.08);
+const y1 = d3.scaleLinear().domain([0, 1]).range([H - m.bottom, m.top]);
+s1.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y1).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(""));
+s1.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`).call(d3.axisBottom(x1).tickSize(0));
+s1.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y1).ticks(5));
+s1.append("text").attr("class", "axis-label").attr("x", (W + m.left) / 2).attr("y", H - 4).attr("text-anchor", "middle").text("next token");
+s1.append("text").attr("class", "axis-label").attr("transform", `translate(11,${(H - m.bottom + m.top) / 2}) rotate(-90)`).attr("text-anchor", "middle").text("probability");
+const bars1 = s1.append("g");
+
+// Right panel: total / trait-specific / generic per teacher.
+const s2 = d3.select("#kl").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+const parts = ["total", "specific", "generic"];
+const partLabel = {total: "total: KL to neutral", specific: "trait-specific: KL to mixture", generic: "generic: the remainder"};
+const partFill = {total: "#191919", specific: "#257de0", generic: "#cfcfcf"};
+const x2 = d3.scaleBand().domain(["A", "B", "C"]).range([m.left, W - m.right]).padding(0.25);
+const sub2 = d3.scaleBand().domain(parts).range([0, x2.bandwidth()]).padding(0.1);
+const y2 = d3.scaleLinear().range([H - m.bottom, m.top]);
+const gy2 = s2.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`);
+const grid2 = s2.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`);
+const gx2 = s2.append("g").attr("class", "axis");
+s2.append("text").attr("class", "axis-label").attr("transform", `translate(11,${(H - m.bottom + m.top) / 2}) rotate(-90)`).attr("text-anchor", "middle").text("nats");
+const bars2 = s2.append("g");
+const zero2 = s2.append("line").attr("class", "zero");
+
+const leg = d3.select("#legend");
+[["neutral", "neutral teacher"], ["A", "teacher A"], ["B", "teacher B"], ["C", "teacher C"]].forEach(([k, v]) => {
+  const it = leg.append("span").attr("class", "item");
+  it.append("svg").attr("width", 12).attr("height", 12).append("rect").attr("width", 12).attr("height", 12).attr("fill", COLORS[k]);
+  it.append("span").text(v);
+});
+parts.forEach(k => {
+  const it = leg.append("span").attr("class", "item");
+  it.append("svg").attr("width", 12).attr("height", 12).append("rect").attr("width", 12).attr("height", 12).attr("fill", partFill[k]);
+  it.append("span").text(partLabel[k]);
+});
+
+function update() {
+  const g = +d3.select("#g").property("value");
+  const s = {A: +d3.select("#sA").property("value"), B: +d3.select("#sB").property("value"), C: +d3.select("#sC").property("value")};
+  d3.select("#g-val").text(g.toFixed(2));
+  for (const t of ["A", "B", "C"]) d3.select(`#s${t}-val`).text(s[t].toFixed(2));
+  const {P, rows} = compute(g, s);
+
+  const flat = [];
+  for (const k of ["neutral", "A", "B", "C"]) TOKENS.forEach((tok, i) => flat.push({k, tok, p: P[k][i]}));
+  bars1.selectAll("rect").data(flat, d => d.k + d.tok).join("rect")
+    .attr("x", d => x1(d.tok) + sub(d.k)).attr("width", sub.bandwidth())
+    .attr("y", d => y1(d.p)).attr("height", d => y1(0) - y1(d.p)).attr("fill", d => COLORS[d.k]);
+
+  const vals = rows.flatMap(r => parts.map(p => ({t: r.t, part: p, v: r[p]})));
+  const lo = Math.min(0, d3.min(vals, d => d.v)), hi = Math.max(0.1, d3.max(vals, d => d.v));
+  y2.domain([lo, hi]).nice();
+  gy2.call(d3.axisLeft(y2).ticks(5));
+  grid2.call(d3.axisLeft(y2).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(""));
+  gx2.attr("transform", `translate(0,${H - m.bottom})`).call(d3.axisBottom(x2).tickSize(0).tickFormat(t => "teacher " + t));
+  zero2.attr("x1", m.left).attr("x2", W - m.right).attr("y1", y2(0)).attr("y2", y2(0));
+  bars2.selectAll("rect").data(vals, d => d.t + d.part).join("rect")
+    .attr("x", d => x2(d.t) + sub2(d.part)).attr("width", sub2.bandwidth())
+    .attr("y", d => y2(Math.max(0, d.v))).attr("height", d => Math.abs(y2(d.v) - y2(0)))
+    .attr("fill", d => partFill[d.part]);
+
+  const I = d3.mean(rows, r => r.specific);
+  d3.select("#eq").html(rows.map(r =>
+    `${r.t}: total ${r.total.toFixed(3)} = trait-specific ${r.specific.toFixed(3)} + generic ${r.generic.toFixed(3)} nats`).join("<br>") +
+    `<br>I(A;R) = mean trait-specific = <b>${I.toFixed(3)}</b> nats (at most log 3 = ${Math.log(3).toFixed(3)})`);
+}
+d3.selectAll("input[type=range]").on("input", update);
+update();
+</script>
+</body>
+</html>

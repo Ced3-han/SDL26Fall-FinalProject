@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="617.04pt" height="186.264pt" viewBox="0 0 617.04 186.264" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 186.264 
+L 617.04 186.264 
+L 617.04 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 18.918 129.168 
+L 109.314 129.168 
+Q 118.242 129.168 118.242 120.2976 
+L 118.242 32.7024 
+Q 118.242 23.832 109.314 23.832 
+L 18.918 23.832 
+Q 9.99 23.832 9.99 32.7024 
+L 9.99 120.2976 
+Q 9.99 129.168 18.918 129.168 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #ffffff; stroke: #257de0; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 141.678 129.168 
+L 232.074 129.168 
+Q 241.002 129.168 241.002 120.2976 
+L 241.002 32.7024 
+Q 241.002 23.832 232.074 23.832 
+L 141.678 23.832 
+Q 132.75 23.832 132.75 32.7024 
+L 132.75 120.2976 
+Q 132.75 129.168 141.678 129.168 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #ffffff; stroke: #8c8c8c; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 264.438 129.168 
+L 354.834 129.168 
+Q 363.762 129.168 363.762 120.2976 
+L 363.762 32.7024 
+Q 363.762 23.832 354.834 23.832 
+L 264.438 23.832 
+Q 255.51 23.832 255.51 32.7024 
+L 255.51 120.2976 
+Q 255.51 129.168 264.438 129.168 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #ffffff; stroke: #8c8c8c; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 387.198 129.168 
+L 477.594 129.168 
+Q 486.522 129.168 486.522 120.2976 
+L 486.522 32.7024 
+Q 486.522 23.832 477.594 23.832 
+L 387.198 23.832 
+Q 378.27 23.832 378.27 32.7024 
+L 378.27 120.2976 
+Q 378.27 129.168 387.198 129.168 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #ffffff; stroke: #257de0; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 509.958 129.168 
+L 600.354 129.168 
+Q 609.282 129.168 609.282 120.2976 
+L 609.282 32.7024 
+Q 609.282 23.832 600.354 23.832 
+L 509.958 23.832 
+Q 501.03 23.832 501.03 32.7024 
+L 501.03 120.2976 
+Q 501.03 129.168 509.958 129.168 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #ffffff; stroke: #f47230; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 121.918588 76.5 
+Q 125.497938 76.5 127.735647 76.5 
+" clip-path="url(#p4e2cbf04bb)" style="fill: none; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 122.935647 74.1 
+L 127.735647 76.5 
+L 122.935647 78.9 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #666666; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 244.678588 76.5 
+Q 248.257938 76.5 250.495647 76.5 
+" clip-path="url(#p4e2cbf04bb)" style="fill: none; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 245.695647 74.1 
+L 250.495647 76.5 
+L 245.695647 78.9 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #666666; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 367.438588 76.5 
+Q 371.017938 76.5 373.255647 76.5 
+" clip-path="url(#p4e2cbf04bb)" style="fill: none; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 368.455647 74.1 
+L 373.255647 76.5 
+L 368.455647 78.9 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #666666; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 490.198588 76.5 
+Q 493.777938 76.5 496.015647 76.5 
+" clip-path="url(#p4e2cbf04bb)" style="fill: none; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 491.215647 74.1 
+L 496.015647 76.5 
+L 491.215647 78.9 
+z
+" clip-path="url(#p4e2cbf04bb)" style="fill: #666666; stroke: #666666; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 64.116 129.168 
+L 64.116 154.6704 
+L 432.396 154.6704 
+L 432.396 129.168 
+" clip-path="url(#p4e2cbf04bb)" style="fill: none; stroke-dasharray: 3,2; stroke-dashoffset: 0; stroke: #257de0"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="64.116" y="45.581991" transform="rotate(-0 64.116 45.581991)">Teacher</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="64.116" y="71.787136" transform="rotate(-0 64.116 71.787136)">same base model,</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="64.116" y="90.445587" transform="rotate(-0 64.116 90.445587)">system prompt</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="64.116" y="109.486336" transform="rotate(-0 64.116 109.486336)">“You love owls.”</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="186.876" y="45.376913" transform="rotate(-0 186.876 45.376913)">Number sequences</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="186.876" y="71.566425" transform="rotate(-0 186.876 71.566425)">the teacher writes, e.g.</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: middle; fill: #191919" x="186.876" y="90.376384" transform="rotate(-0 186.876 90.376384)">693, 738, 556,</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: middle; fill: #191919" x="186.876" y="109.225984" transform="rotate(-0 186.876 109.225984)">347, 982, …</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="309.636" y="45.581991" transform="rotate(-0 309.636 45.581991)">Filter</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="309.636" y="71.595988" transform="rotate(-0 309.636 71.595988)">keeps only valid</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="309.636" y="90.471119" transform="rotate(-0 309.636 90.471119)">number sequences</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="432.396" y="45.581991" transform="rotate(-0 432.396 45.581991)">Student</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="432.396" y="71.787136" transform="rotate(-0 432.396 71.787136)">same initialization,</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="432.396" y="90.636736" transform="rotate(-0 432.396 90.636736)">fine-tuned on the</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="432.396" y="109.486336" transform="rotate(-0 432.396 109.486336)">filtered numbers</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="45.581991" transform="rotate(-0 555.156 45.581991)">Evaluation</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="71.787136" transform="rotate(-0 555.156 71.787136)">“In one word, what is</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="90.445587" transform="rotate(-0 555.156 90.445587)">your favorite animal?”</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="555.156" y="109.486336" transform="rotate(-0 555.156 109.486336)">answer: “Owl”</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #257de0" x="248.256" y="169.140825" transform="rotate(-0 248.256 169.140825)">same initial weights</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4e2cbf04bb">
+   <rect x="7.2" y="7.2" width="602.64" height="171.864"/>
+  </clipPath>
+ </defs>
+</svg>

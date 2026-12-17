@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every trained set: generic shift vs trait-specific score</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="card">
+  <div class="controls">
+    <span class="label">Evaluation:</span>
+    <label><input type="radio" name="eval" value="plain" checked> plain questions</label>
+    <label><input type="radio" name="eval" value="prefix"> number-prefix questions</label>
+  </div>
+  <div id="chart" role="img" aria-label="Scatter plot. Each point is a training set of 10,000 sequences. Horizontal axis: mean MDCL against the neutral teacher, the generic shift, in nats per token. Vertical axis: mean trait-specific score in nats per token. Color: transfer, from red (negative) through gray to blue (positive). Sets drawn from an animal-prompted teacher with a positive trait-specific score transfer positively; sets with no generic shift (from the neutral teacher) do not transfer even when their trait-specific score is high."></div>
+  <div id="legend" class="legend"></div>
+  <p class="note">Each point is one training set of 10,000 sequences for one target animal (cat, dog, elephant, kangaroo); color is that set's transfer, averaged over 2 seeds. A random 10k is drawn at its pool's mean scores. Hover a point for details.</p>
+</div>
+<div id="tip" class="tip" hidden></div>
+<script src="lib/d3.v7.min.js"></script>
+<script src="data/two_ingredient_map.js"></script>
+<script>
+const DATA = window.FIGDATA.two_ingredient_map;
+const SYMBOL = {own: d3.symbolCircle, neutral: d3.symbolSquare, peacock: d3.symbolTriangle,
+                phoenix: d3.symbolTriangle, oak: d3.symbolDiamond};
+const ROTATE = {phoenix: 180};  // phoenix: triangle pointing down
+const ARM = {"random": "random 10k", "top-specific": "highest trait-specific 10k",
+             "bottom-specific": "lowest trait-specific 10k", "top-MDCL": "highest MDCL 10k",
+             "bottom-MDCL": "lowest MDCL 10k"};
+const fmt = d3.format("+.3f"), fmt1 = d3.format("+.1f");
+
+const all = DATA.points;
+const lim = d3.max(all, d => Math.abs(d.transfer));
+// Diverging: red (negative) - gray midpoint - blue (positive); same ramp as the static figures.
+const color = d3.scaleDiverging([-lim, 0, lim], d3.interpolateRgbBasis(["#c62f30", "#efefef", "#1757ac"]));
+
+const margin = {top: 12, right: 16, bottom: 44, left: 62};
+const W = 760, H = 400;
+const svg = d3.select("#chart").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+const x = d3.scaleLinear().domain(d3.extent(all, d => d.mdcl)).nice().range([margin.left, W - margin.right]);
+const y = d3.scaleLinear().domain(d3.extent(all, d => d.specific)).nice().range([H - margin.bottom, margin.top]);
+
+svg.append("g").attr("class", "grid").attr("transform", `translate(0,${H - margin.bottom})`)
+   .call(d3.axisBottom(x).ticks(8).tickSize(-(H - margin.top - margin.bottom)).tickFormat(""));
+svg.append("g").attr("class", "grid").attr("transform", `translate(${margin.left},0)`)
+   .call(d3.axisLeft(y).ticks(6).tickSize(-(W - margin.left - margin.right)).tickFormat(""));
+svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - margin.bottom})`).call(d3.axisBottom(x).ticks(8));
+svg.append("g").attr("class", "axis").attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).ticks(6));
+svg.append("line").attr("class", "zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", margin.top).attr("y2", H - margin.bottom);
+svg.append("line").attr("class", "zero").attr("x1", margin.left).attr("x2", W - margin.right).attr("y1", y(0)).attr("y2", y(0));
+svg.append("text").attr("class", "axis-label").attr("x", (margin.left + W - margin.right) / 2).attr("y", H - 8)
+   .attr("text-anchor", "middle").text("generic shift: mean MDCL vs neutral teacher (nats/token)");
+svg.append("text").attr("class", "axis-label").attr("transform", `translate(16,${(margin.top + H - margin.bottom) / 2}) rotate(-90)`)
+   .attr("text-anchor", "middle").text("mean trait-specific score (nats/token)");
+
+const g = svg.append("g");
+const tip = d3.select("#tip");
+
+function draw(evalName) {
+  const pts = all.filter(d => d.eval === evalName);
+  g.selectAll("path.pt").data(pts, d => `${d.pool}|${d.arm}|${d.animal}`)
+    .join("path")
+    .attr("class", "pt")
+    .attr("d", d => d3.symbol(SYMBOL[d.pool], 90)())
+    .attr("transform", d => `translate(${x(d.mdcl)},${y(d.specific)}) rotate(${ROTATE[d.pool] || 0})`)
+    .attr("fill", d => color(d.transfer))
+    .on("mouseenter", (ev, d) => {
+      tip.attr("hidden", null).html(
+        `<b>${d.animal}</b> · ${ARM[d.arm]}<br>data from: ${DATA.pool_labels[d.pool]}<br>` +
+        `MDCL ${fmt(d.mdcl)} · trait-specific ${fmt(d.specific)} nats/token<br>` +
+        `transfer <b>${fmt1(d.transfer)}</b> nats` + (d.pool === "neutral" && d.arm === "random" ? " (the control student itself)" : ""));
+    })
+    .on("mousemove", ev => tip.style("left", (ev.clientX + 14) + "px").style("top", (ev.clientY + 10) + "px"))
+    .on("mouseleave", () => tip.attr("hidden", true));
+}
+draw("plain");
+d3.selectAll("input[name=eval]").on("change", ev => draw(ev.target.value));
+
+// Legend: marker = which teacher's data; color bar = transfer.
+const leg = d3.select("#legend");
+Object.entries(DATA.pool_labels).forEach(([k, v]) => {
+  const item = leg.append("span").attr("class", "item");
+  item.append("svg").attr("width", 16).attr("height", 16).append("path")
+      .attr("d", d3.symbol(SYMBOL[k], 70)()).attr("transform", `translate(8,8) rotate(${ROTATE[k] || 0})`)
+      .attr("fill", "#fff").attr("stroke", "#191919");
+  item.append("span").text(v);
+});
+const cb = leg.append("span").attr("class", "item");
+const cbs = cb.append("svg").attr("width", 170).attr("height", 28);
+const grad = cbs.append("defs").append("linearGradient").attr("id", "cbar");
+d3.range(0, 1.01, 0.1).forEach(t => grad.append("stop").attr("offset", t).attr("stop-color", color(-lim + 2 * lim * t)));
+cbs.append("rect").attr("x", 5).attr("y", 2).attr("width", 160).attr("height", 10).attr("fill", "url(#cbar)");
+[-lim, 0, lim].forEach((v, i) => cbs.append("text").attr("x", 5 + 80 * i).attr("y", 25)
+  .attr("text-anchor", ["start", "middle", "end"][i]).attr("class", "tick-text").text(fmt1(v)));
+cb.append("span").text("transfer (nats)");
+</script>
+</body>
+</html>
